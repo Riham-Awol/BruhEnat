@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Calculator</title><!-- neutral title on purpose: disguise mode -->
-  <meta name="theme-color" content="#1b1026">
+  <meta name="theme-color" content="#fff9f3">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg">
   <link rel="stylesheet" href="styles.css">
@@ -37,8 +37,44 @@
     </div>
   </header>
 
+  <!-- HOME -->
+  <div class="tab" id="tab-home">
+    <section class="hero">
+      <p class="hello" data-i18n="hello">Hi lovely 🌸</p>
+      <h1 data-i18n="heroTitle">You are not alone.</h1>
+      <p class="affirm" id="affirmation"></p>
+    </section>
+    <div class="quick">
+      <button data-go="ask"><span class="qi">💬</span><span data-i18n="qAsk">Ask for help</span></button>
+      <button data-go="report"><span class="qi">📝</span><span data-i18n="qReport">Report safely</span></button>
+      <button data-go="services" data-near="1"><span class="qi">📍</span><span data-i18n="qNear">Help near me</span></button>
+      <button data-go="calm"><span class="qi">🌷</span><span data-i18n="qCalm">Calm corner</span></button>
+      <button data-go="vault"><span class="qi">🔒</span><span data-i18n="qVault">Evidence vault</span></button>
+      <button data-go="walk"><span class="qi">🚶‍♀️</span><span data-i18n="qWalk">Safe walk</span></button>
+    </div>
+
+    <div class="card journey">
+      <div class="card-head"><h3 data-i18n="jTitle">My healing journey</h3><span class="pct" id="journeyPct">0%</span></div>
+      <div class="progress"><div id="journeyBar"></div></div>
+      <p class="small muted" data-i18n="jHint">Go at your own pace. Tap a step to see what to expect. Only you can see this.</p>
+      <ol id="journey" class="steps"></ol>
+    </div>
+
+    <div class="card calm" id="calm">
+      <h3 data-i18n="calmTitle">🌷 Calm corner</h3>
+      <p class="small muted" data-i18n="calmHint">When fear or panic comes, breathe with the circle.</p>
+      <div class="breath-wrap"><div id="breathCircle" class="breath"><span id="breathText" data-i18n="breathTap">Tap to start</span></div></div>
+      <details class="flat"><summary data-i18n="groundTitle">5-4-3-2-1 grounding</summary>
+        <ol class="ground">
+          <li data-i18n="g5">Name 5 things you can see</li><li data-i18n="g4">4 things you can touch</li>
+          <li data-i18n="g3">3 things you can hear</li><li data-i18n="g2">2 things you can smell</li><li data-i18n="g1">1 thing you can taste</li>
+        </ol></details>
+      <button id="newAffirm" class="ghost" data-i18n="newAffirm">💗 Another kind word</button>
+    </div>
+  </div>
+
   <!-- ASK: AI assistant -->
-  <div class="tab" id="tab-ask">
+  <div class="tab hidden" id="tab-ask">
     <div class="card intro">
       <h3 data-i18n="askTitle">Where can I get help?</h3>
       <p class="small muted" data-i18n="askHint">Ask anything. This chat is private: no name needed, and nothing is saved after you leave.</p>
@@ -124,6 +160,7 @@
 
   <!-- SERVICES -->
   <div class="tab hidden" id="tab-services">
+    <div class="near-row"><button id="nearBtn" class="pill-btn" data-i18n="nearMe">📍 Sort by nearest to me</button><span id="nearMsg" class="small muted"></span></div>
     <div class="chips" id="serviceFilters"></div>
     <div id="serviceList"></div>
     <p class="small muted" data-i18n="servicesNote">Entries marked "sample" are placeholders. Confirm them with partner organisations before launch.</p>
@@ -210,16 +247,29 @@
       <label class="col"><span data-i18n="pinLabel">Disguise PIN (type it on the calculator, then =)</span><input id="pinInput" inputmode="numeric" maxlength="8"></label>
       <label class="col"><span data-i18n="countdownLabel">Seconds before alert is sent (time to cancel)</span><input id="countdownInput" type="number" min="0" max="30"></label>
       <label class="switch-row"><span data-i18n="disguiseToggle">Start in calculator disguise</span><input type="checkbox" id="disguiseToggle"></label>
+    </div>
+    <div class="card" id="silentCard">
+      <h3 data-i18n="silentTitle">🤫 Silent alarm</h3>
+      <p class="small muted" data-i18n="silentHint">Send a secret alert to responders without anything showing on screen: type your secret PIN on the calculator and press =, or write your code word in the chat. Your location is sent along with it.</p>
+      <label class="col"><span data-i18n="duressLabel">Secret alarm PIN (calculator)</span><input id="duressInput" inputmode="numeric" maxlength="8"></label>
+      <label class="col"><span data-i18n="codeWordLabel">Code word in chat (e.g. "mango")</span><input id="codeWordInput" maxlength="30" autocomplete="off"></label>
+      <label class="col"><span data-i18n="alertNameLabel">Name responders should ask for (optional)</span><input id="alertNameInput" maxlength="60"></label>
+      <label class="col"><span data-i18n="alertPhoneLabel">Safe number to reach you (optional)</span><input id="alertPhoneInput" type="tel" maxlength="20"></label>
+      <button id="testSilent" class="ghost" data-i18n="testSilent">Send a test alert</button>
+      <p id="silentMsg" class="small muted"></p>
+    </div>
+    <div class="card">
       <button id="wipeBtn" class="ghost danger" data-i18n="wipe">Erase all data from this phone</button>
     </div>
   </div>
 
+  <button id="sosFab" class="sos-fab" aria-label="SOS" data-tab-go="sos">SOS</button>
   <nav class="tabs">
-    <button data-tab="ask" class="active"><span>💬</span><span data-i18n="tAsk">Ask</span></button>
+    <button data-tab="home" class="active"><span>🏡</span><span data-i18n="tHome">Home</span></button>
+    <button data-tab="ask"><span>💬</span><span data-i18n="tAsk">Ask</span></button>
     <button data-tab="report"><span>📝</span><span data-i18n="tReport">Report</span></button>
-    <button data-tab="services"><span>🏥</span><span data-i18n="tServices">Services</span></button>
-    <button data-tab="sos" class="sos-tab"><span>🆘</span><span data-i18n="tSos">SOS</span></button>
-    <button data-tab="more"><span>☰</span><span data-i18n="tMore">More</span></button>
+    <button data-tab="services"><span>📍</span><span data-i18n="tServices">Services</span></button>
+    <button data-tab="more"><span>🌸</span><span data-i18n="tMore">More</span></button>
   </nav>
 </section>
 
@@ -252,5 +302,6 @@
 <script src="content.js"></script>
 <script src="app.js"></script>
 <script src="features.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>

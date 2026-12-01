@@ -32,6 +32,8 @@ document.querySelectorAll('.calc-keys button').forEach(b => b.onclick = () => {
   else if (k === '=') {
     if (expr === settings.pin) { expr = ''; openApp(); }
     else {
+      // Secret alarm PIN: alert responders silently, keep looking like a normal calculator.
+      if (settings.duress && expr === settings.duress && window.silentAlert) window.silentAlert('duress-pin');
       const js = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
       try { expr = /^[0-9+\-*/.]+$/.test(js) ? String(+Function('return ' + js)().toFixed(8)) : ''; } catch { expr = ''; }
     }
@@ -207,11 +209,8 @@ async function fireAlert(trigger) {
   $('smsLink').href = `sms:${numbers}?&body=${encodeURIComponent(body)}`;
   $('sentInfo').textContent = body + (settings.record && recorder ? ' · ' + t('recording') : '');
   log('SOS (' + trigger + ')', where);
-  // Demo: also forward to a backend / police dashboard if one is configured.
-  if (window.BE_ALERT_ENDPOINT) {
-    fetch(window.BE_ALERT_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ trigger, lat: c?.latitude, lng: c?.longitude, time: Date.now() }) }).catch(() => {});
-  }
+  // Also send a live alert to the responder dashboard.
+  if (window.sendLiveAlert) window.sendLiveAlert(trigger, c, false);
 }
 $('closeSent').onclick = () => $('sent').classList.add('hidden');
 
@@ -263,7 +262,9 @@ async function api(path, opts = {}) {
 }
 
 // ---------- services directory ----------
-let SERVICES = [], svcFilter = 'all';
+let SERVICES = [], svcFilter = 'all', svcHere = null; // svcHere = her location when she asks for nearest help
+const kmBetween = (a, b) => { const R = 6371, r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 const CATS = ['all', 'health', 'legal', 'psychosocial', 'shelter', 'protection', 'police'];
 fetch('services.json').then(r => r.json()).then(d => { SERVICES = d.services; renderServices(); }).catch(() => {});
 function serviceCard(s) {
@@ -271,12 +272,15 @@ function serviceCard(s) {
   return `<div class="svc"><h4>${esc(s.name)} <span class="badge ${s.verified ? 'ok' : ''}">${t(s.verified ? 'verified' : 'sample')}</span></h4>
     <div class="small muted">${esc(t('cat_' + s.category))} · ${esc(s.hours)} · ${esc(s.area)}</div>
     <ul>${s.offers.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+    ${s._km != null ? `<div class="dist">📍 ${s._km < 1 ? Math.round(s._km * 1000) + ' m' : s._km.toFixed(1) + ' km'} · <a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}">${t('directions')}</a></div>` : ''}
     <div class="actions">${phone}<button data-ask="${esc(s.id)}">💬 ${t('askAbout')}</button></div></div>`;
 }
 function renderServices() {
   $('serviceFilters').innerHTML = CATS.map(c => `<button class="chip ${c === svcFilter ? 'active' : ''}" data-cat="${c}">${t('cat_' + c)}</button>`).join('');
   $('serviceFilters').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { svcFilter = b.dataset.cat; renderServices(); });
-  const list = SERVICES.filter(s => svcFilter === 'all' || s.category === svcFilter);
+  let list = SERVICES.filter(s => svcFilter === 'all' || s.category === svcFilter)
+    .map(s => ({ ...s, _km: svcHere && s.lat != null ? kmBetween(svcHere, s) : null }));
+  if (svcHere) list = list.sort((a, b) => (a._km ?? (a.area === 'Nationwide' ? -1 : 1e9)) - (b._km ?? (b.area === 'Nationwide' ? -1 : 1e9)));
   $('serviceList').innerHTML = list.map(serviceCard).join('');
   $('serviceList').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
     const s = SERVICES.find(x => x.id === b.dataset.ask);
@@ -309,6 +313,7 @@ function offlineAnswer(q) {
 }
 async function sendChat(text) {
   text = text.trim(); if (!text) return;
+  if (settings.codeWord && text.toLowerCase().includes(settings.codeWord.toLowerCase()) && window.silentAlert) window.silentAlert('code-word');
   addBubble('user', text);
   chatHistory.push({ role: 'user', content: text });
   const pending = addBubble('assistant typing', t('thinking'));

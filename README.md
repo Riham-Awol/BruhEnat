@@ -2,6 +2,8 @@
 
 **Confidential GBV reporting, support services and AI guidance for women in Ethiopia.**
 
+The design uses soft butter yellow, baby pink and warm neutrals, and works on phones (from 320px wide), tablets and desktops. The calculator disguise stays plain on purpose.
+
 Hackathon track: *Reporting GBV & Accessing Support*
 > How can technology help women safely report gender-based violence and get the support they need?
 
@@ -23,6 +25,11 @@ Caseworkers handle cases on a separate dashboard. AI helps them see first who is
 | 🚶‍♀️ | **Safe walk** | A check-in timer. If she doesn't tap "I'm safe" in time, the SOS alert starts by itself. |
 | 👀 | **Witness reporting** | Neighbours, teachers and family can report on her behalf. |
 | 🛡️ | **Safety plan builder** | Guided questions produce a printable plan. Nothing is saved. |
+| 🤫 | **Silent alarm** | Typing a *secret PIN* on the calculator, or writing a *code word* in the chat, sends a live alert with her GPS location to the responder dashboard. Nothing changes on screen, so an abuser watching sees nothing. Alerts sent offline go out as soon as she is online again. |
+| 🚨 | **Live responder feed** | The dashboard shows SOS alerts in real time with a sound, a map link, the trigger and her chosen name/number, plus *acknowledge* and *resolve* buttons. |
+| 🌱 | **My healing journey** | A gentle step-by-step path: get safe → medical care → talk to someone → keep evidence → report & legal help → heal. Each step explains *what to expect* and links to the right service. Ticking off a step gives a small celebration. |
+| 🌷 | **Calm corner** | Guided breathing circle (in 4, hold 4, out 6), 5-4-3-2-1 grounding and a daily kind word, for psychosocial support that works offline. |
+| 📍 | **Help near me** | Sorts services by distance from her location and links to directions. |
 | 🧮 | **Calculator disguise** | The app looks like a calculator until her PIN is typed. Also: **quick exit**, the vault locks itself when she leaves the app, and "erase all data". |
 
 ### And the core of the track
@@ -69,7 +76,7 @@ ANTHROPIC_API_KEY=sk-ant-... npm start     # without a key, offline guidance is 
 
 Open <http://localhost:8080>. The app opens as a calculator: type `1234` then `=`. The dashboard token is printed in the terminal.
 
-## Demo script (4 minutes)
+## Demo script (5 minutes)
 
 1. Type `1234=` on the calculator. In **Ask**, tap 🎤 and say "my husband hits me". Then tap 🔊 to hear the answer.
 2. **More → Evidence vault**: set a password and add an incident with a photo. Show the fingerprint, then **Export**.
@@ -80,7 +87,9 @@ Open <http://localhost:8080>. The app opens as a calculator: type `1234` then `=
    - send it and note the case ID and code.
 4. **Dashboard**: the case is at the top, marked **CRITICAL**. Click **Run AI triage** to show the summary, danger signs and suggested referrals. Set the status to *referred* and send a message.
 5. Back on the phone, open **My cases** to see the message and reply.
-6. **SOS → Safe walk**: start a timer and show that the alert starts on its own if she doesn't check in. Then show **Quick exit**.
+6. **Silent alarm**: in *More → Silent alarm*, set the PIN `5555`. Go back to the calculator and type `5555=`. It still looks like a calculator, but the dashboard beeps and shows 🤫 *Silent: secret PIN* with a map link.
+7. **Home**: tick a step in *My healing journey* (hearts appear 💗) and tap the breathing circle.
+8. **SOS → Safe walk**: start a timer and show that the alert starts on its own if she doesn't check in. Then show **Quick exit**.
 
 ## Before real-world use
 
@@ -100,6 +109,7 @@ app/                  static PWA (served by Vercel)
   index.html          screens: Ask, Report, Services, SOS, More
   app.js              chat, reporting + offline outbox, case follow-up, services, SOS, disguise
   features.js         evidence vault, safe walk, voice, safety plan
+  extras.js           home, silent alarm, healing journey, calm corner, nearest help
   content.js          learning content, quiz, risk check, offline AI guidance
   services.json       service directory (also used by the AI)
   i18n.js             translations (en / am / om)

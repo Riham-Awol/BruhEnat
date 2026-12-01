@@ -1,19 +1,110 @@
 {
-  "_note": "SAMPLE DATA. Only the emergency numbers are real. Replace every entry marked verified:false with services your team has confirmed (name, phone, hours, address), ideally with a partner NGO or the regional Women's Affairs office.",
+  "_note": "SAMPLE DATA. Only the emergency numbers are real. Replace every entry marked verified:false with services your team has confirmed (name, phone, hours, address), ideally with a partner NGO or the regional Women's Affairs office. Coordinates on sample entries are illustrative only (used to demo 'nearest help').",
   "services": [
-    { "id": "police", "category": "police", "name": "Federal Police emergency line", "phone": "991", "hours": "24/7", "area": "Nationwide", "verified": true,
-      "offers": ["Emergency response", "Filing a criminal report"] },
-    { "id": "ambulance", "category": "health", "name": "Ambulance", "phone": "907", "hours": "24/7", "area": "Nationwide", "verified": true,
-      "offers": ["Emergency medical transport"] },
-    { "id": "onestop", "category": "health", "name": "[Sample] Hospital one-stop centre for GBV survivors", "phone": "", "hours": "24/7", "area": "Addis Ababa", "verified": false,
-      "offers": ["Medical exam and treatment", "PEP (HIV prevention) and emergency contraception within 72h", "Forensic evidence", "Police and legal referral in one place"] },
-    { "id": "legal", "category": "legal", "name": "[Sample] Free legal aid for women", "phone": "", "hours": "Mon–Fri 8:30–17:00", "area": "Addis Ababa + regional branches", "verified": false,
-      "offers": ["Free legal advice", "Court representation", "Help with divorce, custody and property"] },
-    { "id": "counselling", "category": "psychosocial", "name": "[Sample] Trauma counselling service", "phone": "", "hours": "Mon–Sat", "area": "Addis Ababa", "verified": false,
-      "offers": ["Free confidential counselling", "Support groups", "Phone counselling"] },
-    { "id": "shelter", "category": "shelter", "name": "[Sample] Safe house / women's shelter", "phone": "", "hours": "24/7 intake", "area": "Address shared only after screening", "verified": false,
-      "offers": ["Safe temporary housing", "Food and basic needs", "Skills training", "Reintegration support"] },
-    { "id": "womenoffice", "category": "protection", "name": "[Sample] Woreda Women & Social Affairs office", "phone": "", "hours": "Mon–Fri", "area": "Every woreda", "verified": false,
-      "offers": ["Case follow-up", "Referral to shelters and services", "Community mediation (never for serious violence)"] }
+    {
+      "id": "police",
+      "category": "police",
+      "name": "Federal Police emergency line",
+      "phone": "991",
+      "hours": "24/7",
+      "area": "Nationwide",
+      "verified": true,
+      "offers": [
+        "Emergency response",
+        "Filing a criminal report"
+      ]
+    },
+    {
+      "id": "ambulance",
+      "category": "health",
+      "name": "Ambulance",
+      "phone": "907",
+      "hours": "24/7",
+      "area": "Nationwide",
+      "verified": true,
+      "offers": [
+        "Emergency medical transport"
+      ]
+    },
+    {
+      "id": "onestop",
+      "category": "health",
+      "name": "[Sample] Hospital one-stop centre for GBV survivors",
+      "phone": "",
+      "hours": "24/7",
+      "area": "Addis Ababa",
+      "verified": false,
+      "offers": [
+        "Medical exam and treatment",
+        "PEP (HIV prevention) and emergency contraception within 72h",
+        "Forensic evidence",
+        "Police and legal referral in one place"
+      ],
+      "lat": 9.0206,
+      "lng": 38.7469
+    },
+    {
+      "id": "legal",
+      "category": "legal",
+      "name": "[Sample] Free legal aid for women",
+      "phone": "",
+      "hours": "Mon–Fri 8:30–17:00",
+      "area": "Addis Ababa + regional branches",
+      "verified": false,
+      "offers": [
+        "Free legal advice",
+        "Court representation",
+        "Help with divorce, custody and property"
+      ],
+      "lat": 9.0302,
+      "lng": 38.7636
+    },
+    {
+      "id": "counselling",
+      "category": "psychosocial",
+      "name": "[Sample] Trauma counselling service",
+      "phone": "",
+      "hours": "Mon–Sat",
+      "area": "Addis Ababa",
+      "verified": false,
+      "offers": [
+        "Free confidential counselling",
+        "Support groups",
+        "Phone counselling"
+      ],
+      "lat": 8.9965,
+      "lng": 38.786
+    },
+    {
+      "id": "shelter",
+      "category": "shelter",
+      "name": "[Sample] Safe house / women's shelter",
+      "phone": "",
+      "hours": "24/7 intake",
+      "area": "Address shared only after screening",
+      "verified": false,
+      "offers": [
+        "Safe temporary housing",
+        "Food and basic needs",
+        "Skills training",
+        "Reintegration support"
+      ]
+    },
+    {
+      "id": "womenoffice",
+      "category": "protection",
+      "name": "[Sample] Woreda Women & Social Affairs office",
+      "phone": "",
+      "hours": "Mon–Fri",
+      "area": "Every woreda",
+      "verified": false,
+      "offers": [
+        "Case follow-up",
+        "Referral to shelters and services",
+        "Community mediation (never for serious violence)"
+      ],
+      "lat": 9.0108,
+      "lng": 38.7613
+    }
   ]
 }

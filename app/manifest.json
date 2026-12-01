@@ -3,7 +3,7 @@
   "short_name": "Her Solution",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#1b1026",
-  "theme_color": "#6d28d9",
+  "background_color": "#fffaf3",
+  "theme_color": "#fbd3e0",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
 }
