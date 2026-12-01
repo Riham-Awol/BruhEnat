@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Calculator</title><!-- neutral title on purpose: disguise mode -->
-  <meta name="theme-color" content="#fff9f3">
+  <meta name="theme-color" content="#fbd3e0">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-title" content="Calculator">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -51,6 +53,8 @@
       <button data-go="calm"><span class="qi">🌷</span><span data-i18n="qCalm">Calm corner</span></button>
       <button data-go="vault"><span class="qi">🔒</span><span data-i18n="qVault">Evidence vault</span></button>
       <button data-go="walk"><span class="qi">🚶‍♀️</span><span data-i18n="qWalk">Safe walk</span></button>
+      <button data-go="lens"><span class="qi">🔍</span><span data-i18n="qLens">Is this abuse?</span></button>
+      <button data-go="tellonce"><span class="qi">✍️</span><span data-i18n="qTell">Tell it once</span></button>
     </div>
 
     <div class="card journey">
@@ -211,6 +215,10 @@
           <label class="col"><span data-i18n="vTitle">What happened (short)</span><input name="title" required maxlength="200"></label>
           <label class="col"><span data-i18n="vNotes">Details: injuries, witnesses, threats, messages</span>
             <span class="with-mic"><textarea name="notes" id="vNotes" rows="3"></textarea><button type="button" class="mic" data-mic="vNotes" aria-label="Speak">🎤</button></span></label>
+          <label class="col"><span data-i18n="vSeverity">How serious was it?</span>
+            <select name="severity"><option value="1" data-i18n="sev1">1 · Insults / threats</option><option value="2" data-i18n="sev2">2 · Pushing, grabbing, slapping</option>
+              <option value="3" selected data-i18n="sev3">3 · Hitting, injuries</option><option value="4" data-i18n="sev4">4 · Sexual violence / serious injury</option>
+              <option value="5" data-i18n="sev5">5 · Choking, weapon, threat to kill</option></select></label>
           <label class="col"><span data-i18n="vPhotos">Photos (optional)</span><input name="photos" type="file" accept="image/*" multiple></label>
           <button class="primary" data-i18n="vSave">Save to vault</button>
         </form>
@@ -218,6 +226,29 @@
         <div class="grid2"><button id="vaultExport" class="tile" data-i18n="vExport">📄 Export / print</button><button id="vaultLock" class="tile" data-i18n="vLock">🔒 Lock</button></div>
       </div>
     </div>
+    <div class="card insight" id="lens">
+      <span class="new-tag" data-i18n="newTag">NEW</span>
+      <h3 data-i18n="lensTitle">🔍 Pattern Lens: is this abuse?</h3>
+      <p class="small muted" data-i18n="lensHint">Paste a message he sent you. Pattern Lens shows the hidden warning signs (threats, control, isolation, stalking) and explains them in your language. Nothing is saved unless you choose to.</p>
+      <span class="with-mic"><textarea id="lensText" rows="3" data-i18n-ph="lensPh" placeholder="e.g. Where were you? Don't talk to your sister again or you will regret it."></textarea><button type="button" class="mic" data-mic="lensText" aria-label="Speak">🎤</button></span>
+      <button id="lensBtn" class="primary" data-i18n="lensBtn">Check this message</button>
+      <div id="lensResult"></div>
+      <div class="escalation">
+        <h4 data-i18n="escTitle">📈 Is it getting worse?</h4>
+        <div id="escBody" class="small muted" data-i18n="escLocked">Unlock your evidence vault to see how often and how badly incidents happen over time.</div>
+      </div>
+    </div>
+
+    <div class="card insight" id="tellonce">
+      <span class="new-tag" data-i18n="newTag">NEW</span>
+      <h3 data-i18n="tellTitle">✍️ Tell it once</h3>
+      <p class="small muted" data-i18n="tellHint">Telling your story again and again hurts. Speak or write it once, and we turn it, together with your vault, into a clear statement in your language and in English, ready for police, a lawyer, a doctor or a court.</p>
+      <span class="with-mic"><textarea id="tellStory" rows="4" data-i18n-ph="tellPh" placeholder="Tell what happened, in your own words…"></textarea><button type="button" class="mic" data-mic="tellStory" aria-label="Speak">🎤</button></span>
+      <label class="switch-row"><span data-i18n="tellUseVault">Include my evidence vault entries</span><input type="checkbox" id="tellUseVault" checked></label>
+      <button id="tellBtn" class="primary" data-i18n="tellBtn">Write my statement</button>
+      <div id="tellResult"></div>
+    </div>
+
     <details id="planBox"><summary data-i18n="planTitle">🛡️ My safety plan</summary>
       <p class="small muted" data-i18n="planHint">Plan ahead for an emergency. Nothing is saved: print it or memorise it.</p>
       <form id="planForm"></form>
@@ -303,5 +334,6 @@
 <script src="app.js"></script>
 <script src="features.js"></script>
 <script src="extras.js"></script>
+<script src="insight.js"></script>
 </body>
 </html>

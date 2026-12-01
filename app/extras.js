@@ -66,6 +66,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   if (go === 'calm') return scrollToEl('calm');
   if (go === 'vault') { showTab('more'); return scrollToEl('vault'); }
   if (go === 'walk') { showTab('sos'); return scrollToEl('safeWalk'); }
+  if (go === 'lens' || go === 'tellonce') { showTab('more'); return scrollToEl(go); }
   showTab(go);
   if (b.dataset.near) findNearest();
 });

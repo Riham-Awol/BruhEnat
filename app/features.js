@@ -123,7 +123,7 @@ $('vaultUnlock').onsubmit = async e => {
   renderVault();
 };
 function lockVault() {
-  vaultKey = null; vaultEntries = [];
+  vaultKey = null; vaultEntries = []; if (window.onVaultChange) window.onVaultChange();
   $('vaultOpen').classList.add('hidden'); $('vaultUnlock').classList.remove('hidden'); $('vaultList').innerHTML = '';
 }
 $('vaultLock').onclick = lockVault;
@@ -147,14 +147,27 @@ $('vaultForm').onsubmit = async e => {
   e.preventDefault();
   const f = e.target;
   const photos = (await Promise.all([...f.photos.files].slice(0, 4).map(shrinkImage))).filter(Boolean);
-  const entry = { at: new Date(f.at.value).toISOString(), title: f.title.value.trim(), notes: f.notes.value.trim(), photos, savedAt: new Date().toISOString() };
-  entry.sha256 = await sha256(JSON.stringify([entry.at, entry.title, entry.notes, entry.photos, entry.savedAt]));
-  vaultEntries.push(entry); vaultEntries.sort((a, b) => a.at.localeCompare(b.at));
-  try { await vaultSave(); } catch { vaultEntries = vaultEntries.filter(x => x !== entry); return; }
+  const entry = await makeEntry({ at: new Date(f.at.value).toISOString(), title: f.title.value.trim(), notes: f.notes.value.trim(), photos, severity: +f.severity.value });
+  if (!(await addEntry(entry))) return;
   f.title.value = ''; f.notes.value = ''; f.photos.value = '';
   renderVault();
 };
+async function makeEntry({ at, title, notes, photos = [], severity = 3 }) {
+  const entry = { at, title, notes, photos, severity, savedAt: new Date().toISOString() };
+  entry.sha256 = await sha256(JSON.stringify([entry.at, entry.title, entry.notes, entry.photos, entry.savedAt, entry.severity]));
+  return entry;
+}
+async function addEntry(entry) {
+  vaultEntries.push(entry); vaultEntries.sort((a, b) => a.at.localeCompare(b.at));
+  try { await vaultSave(); } catch { vaultEntries = vaultEntries.filter(x => x !== entry); return false; }
+  renderVault(); return true;
+}
+// Used by Pattern Lens and Tell It Once (insight.js).
+window.vaultIsOpen = () => !!vaultKey;
+window.vaultAll = () => (vaultKey ? vaultEntries.map(({ photos, ...x }) => ({ ...x, photoCount: photos.length })) : null);
+window.vaultAdd = async e => vaultKey ? addEntry(await makeEntry(e)) : false;
 function renderVault() {
+  if (window.onVaultChange) window.onVaultChange();
   $('vaultList').innerHTML = vaultEntries.length ? vaultEntries.map((x, i) => `<li><span><b>${esc(new Date(x.at).toLocaleString())}</b><br>${esc(x.title)}${x.photos.length ? ` · 📷${x.photos.length}` : ''}
     <br><span class="hash">#${x.sha256.slice(0, 16)}…</span></span><button data-vdel="${i}" aria-label="Delete">✕</button></li>`).join('') : `<li class="muted small">${t('vaultEmpty')}</li>`;
   $('vaultList').querySelectorAll('[data-vdel]').forEach(b => b.onclick = async () => {

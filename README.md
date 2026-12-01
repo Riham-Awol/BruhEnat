@@ -25,12 +25,14 @@ Caseworkers handle cases on a separate dashboard. AI helps them see first who is
 | 🚶‍♀️ | **Safe walk** | A check-in timer. If she doesn't tap "I'm safe" in time, the SOS alert starts by itself. |
 | 👀 | **Witness reporting** | Neighbours, teachers and family can report on her behalf. |
 | 🛡️ | **Safety plan builder** | Guided questions produce a printable plan. Nothing is saved. |
+| 🔍 | **Pattern Lens: "Is this abuse?"** | She pastes or dictates a message he sent. AI highlights the exact words that are warning signs (threats, threats to kill, isolation, stalking, controlling money, blaming, the apology cycle…) and explains each one in her language, with a danger level and next steps. It can save the message to her vault as evidence. **Escalation meter:** her own vault diary (each incident has a severity from 1 to 5) is turned into a 12-week chart that warns when the violence is getting more frequent or more severe, the strongest predictor of lethal violence. Works offline with built-in rules. |
+| ✍️ | **Tell it once** | Survivors are often asked to retell the trauma at the police, the hospital, the lawyer and the court. She speaks or writes her story once; AI combines it with her vault diary into a factual, first-person statement (timeline, injuries, threats, witnesses) **in her language and in English**, ready to print and sign. It uses only facts she gave and nothing is stored on the server. |
 | 🤫 | **Silent alarm** | Typing a *secret PIN* on the calculator, or writing a *code word* in the chat, sends a live alert with her GPS location to the responder dashboard. Nothing changes on screen, so an abuser watching sees nothing. Alerts sent offline go out as soon as she is online again. |
 | 🚨 | **Live responder feed** | The dashboard shows SOS alerts in real time with a sound, a map link, the trigger and her chosen name/number, plus *acknowledge* and *resolve* buttons. |
 | 🌱 | **My healing journey** | A gentle step-by-step path: get safe → medical care → talk to someone → keep evidence → report & legal help → heal. Each step explains *what to expect* and links to the right service. Ticking off a step gives a small celebration. |
 | 🌷 | **Calm corner** | Guided breathing circle (in 4, hold 4, out 6), 5-4-3-2-1 grounding and a daily kind word, for psychosocial support that works offline. |
 | 📍 | **Help near me** | Sorts services by distance from her location and links to directions. |
-| 🧮 | **Calculator disguise** | The app looks like a calculator until her PIN is typed. Also: **quick exit**, the vault locks itself when she leaves the app, and "erase all data". |
+| 🧮 | **Pink calculator disguise** | The app looks like (and installs as) a cute pink "Calculator", icon included, until her PIN is typed. Also: **quick exit**, the vault locks itself when she leaves the app, and "erase all data". |
 
 ### And the core of the track
 
@@ -76,7 +78,7 @@ ANTHROPIC_API_KEY=sk-ant-... npm start     # without a key, offline guidance is 
 
 Open <http://localhost:8080>. The app opens as a calculator: type `1234` then `=`. The dashboard token is printed in the terminal.
 
-## Demo script (5 minutes)
+## Demo script (6 minutes)
 
 1. Type `1234=` on the calculator. In **Ask**, tap 🎤 and say "my husband hits me". Then tap 🔊 to hear the answer.
 2. **More → Evidence vault**: set a password and add an incident with a photo. Show the fingerprint, then **Export**.
@@ -88,8 +90,10 @@ Open <http://localhost:8080>. The app opens as a calculator: type `1234` then `=
 4. **Dashboard**: the case is at the top, marked **CRITICAL**. Click **Run AI triage** to show the summary, danger signs and suggested referrals. Set the status to *referred* and send a message.
 5. Back on the phone, open **My cases** to see the message and reply.
 6. **Silent alarm**: in *More → Silent alarm*, set the PIN `5555`. Go back to the calculator and type `5555=`. It still looks like a calculator, but the dashboard beeps and shows 🤫 *Silent: secret PIN* with a map link.
-7. **Home**: tick a step in *My healing journey* (hearts appear 💗) and tap the breathing circle.
-8. **SOS → Safe walk**: start a timer and show that the alert starts on its own if she doesn't check in. Then show **Quick exit**.
+7. **Pattern Lens** (Home → *Is this abuse?*): paste *"Where were you? Don't talk to your sister again. If you leave I will kill you."* and see each warning sign highlighted, plus the danger level. Add a few vault incidents with rising severity and the escalation meter turns red.
+8. **Tell it once**: dictate a few sentences, then tap *Write my statement* to get a printable statement in Amharic + English.
+9. **Home**: tick a step in *My healing journey* (hearts appear 💗) and tap the breathing circle.
+10. **SOS → Safe walk**: start a timer and show that the alert starts on its own if she doesn't check in. Then show **Quick exit**.
 
 ## Before real-world use
 
@@ -110,6 +114,7 @@ app/                  static PWA (served by Vercel)
   app.js              chat, reporting + offline outbox, case follow-up, services, SOS, disguise
   features.js         evidence vault, safe walk, voice, safety plan
   extras.js           home, silent alarm, healing journey, calm corner, nearest help
+  insight.js          Pattern Lens, escalation meter, Tell it once
   content.js          learning content, quiz, risk check, offline AI guidance
   services.json       service directory (also used by the AI)
   i18n.js             translations (en / am / om)
