@@ -192,6 +192,12 @@
         <div class="row"><button id="walkSafe" class="cancel" data-i18n="walkSafe">I'm safe</button><button id="walkAdd" class="ghost" data-i18n="walkAdd">+10 min</button></div>
       </div>
     </div>
+    <details class="card fc-settings"><summary data-i18n="fcSettings">📞 Fake call settings</summary>
+      <label class="col"><span data-i18n="fcNameLabel">Who is calling?</span><input id="fcNameInput" maxlength="30"></label>
+      <label class="col"><span data-i18n="fcDelayLabel">Ring after</span>
+        <select id="fcDelay"><option value="5">5 sec</option><option value="30">30 sec</option><option value="60">1 min</option><option value="120">2 min</option></select></label>
+      <label class="switch-row"><span data-i18n="fcVoiceLabel">Play a voice when I answer</span><input type="checkbox" id="fcVoice"></label>
+    </details>
     <div class="grid2">
       <button id="fakeCallBtn" class="tile" data-i18n="fakeCall">📞 Fake call</button>
       <a class="tile" href="tel:991" data-i18n="callPolice">📞 Call police 991</a>
@@ -320,12 +326,34 @@
   <button id="closeSent" class="ghost" data-i18n="close">Close</button>
 </div>
 
-<div id="fakeCall" class="overlay call hidden">
-  <p class="small">Incoming call</p>
-  <h2>Mom</h2>
-  <div class="row center">
-    <button id="declineCall" class="round red">✕</button>
-    <button id="answerCall" class="round green">✓</button>
+<!-- Fake incoming call: looks and sounds like a real phone call -->
+<div id="fakeCall" class="ios-call hidden" role="dialog" aria-label="Incoming call">
+  <div class="ios-status"><span id="fcClock">9:41</span><span class="ios-status-r"><svg viewBox="0 0 18 12" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg viewBox="0 0 16 12" aria-hidden="true"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0zM3.4 6.8a6.6 6.6 0 0 1 9.2 0l-1.1 1.1a5 5 0 0 0-7 0zM1.2 4.6a9.7 9.7 0 0 1 13.6 0l-1.1 1.1a8.1 8.1 0 0 0-11.4 0z"/></svg><span class="ios-batt"><i></i></span></span></div>
+  <div class="ios-top">
+    <div class="ios-avatar" id="fcAvatar">M</div>
+    <div class="ios-name" id="fcName">Mom</div>
+    <div class="ios-sub" id="fcSub">mobile</div>
+  </div>
+  <div id="fcRinging" class="ios-ringing">
+    <div class="ios-minis">
+      <button type="button"><span class="ios-mini">⏰</span>Remind Me</button>
+      <button type="button"><span class="ios-mini">💬</span>Message</button>
+    </div>
+    <div class="ios-actions">
+      <button type="button" id="declineCall"><span class="ios-btn red decline"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>Decline</button>
+      <button type="button" id="answerCall"><span class="ios-btn green"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></span>Accept</button>
+    </div>
+  </div>
+  <div id="fcActive" class="ios-active hidden">
+    <div class="ios-grid">
+      <button type="button" class="ios-tool"><span>🔇</span>mute</button>
+      <button type="button" class="ios-tool"><span>⌨️</span>keypad</button>
+      <button type="button" class="ios-tool"><span>🔊</span>audio</button>
+      <button type="button" class="ios-tool"><span>➕</span>add call</button>
+      <button type="button" class="ios-tool"><span>📹</span>FaceTime</button>
+      <button type="button" class="ios-tool"><span>👤</span>contacts</button>
+    </div>
+    <button type="button" id="endCall" class="ios-btn red decline end" aria-label="End call"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></button>
   </div>
 </div>
 
@@ -335,5 +363,6 @@
 <script src="features.js"></script>
 <script src="extras.js"></script>
 <script src="insight.js"></script>
+<script src="fakecall.js"></script>
 </body>
 </html>

@@ -214,18 +214,7 @@ async function fireAlert(trigger) {
 }
 $('closeSent').onclick = () => $('sent').classList.add('hidden');
 
-// ---------- fake call ----------
-let ringTimer = null;
-$('fakeCallBtn').onclick = () => {
-  setTimeout(() => {
-    $('fakeCall').classList.remove('hidden');
-    vibrate([800, 400, 800, 400, 800]);
-    ringTimer = setInterval(() => vibrate([800, 400, 800]), 2400);
-  }, 3000);
-};
-const endCall = () => { clearInterval(ringTimer); vibrate(0); $('fakeCall').classList.add('hidden'); };
-$('declineCall').onclick = endCall;
-$('answerCall').onclick = endCall;
+// fake call: see fakecall.js
 
 // ---------- learn + quiz ----------
 $('learnCards').innerHTML = LEARN.map(c => `<details><summary>${c.title}</summary><p>${c.body}</p></details>`).join('');

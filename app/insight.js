@@ -7,12 +7,17 @@
 // Both use the AI when online and fall back to built-in rules on the phone when offline.
 
 const SIGNAL_ICON = {
+  strangulation: '⛔', weapon: '🔪', physical_violence: '👊',
   threat_to_kill: '☠️', threat_of_violence: '⚠️', coercive_control: '🕸️', isolation: '🚪', monitoring_stalking: '👁️',
   jealousy_possessiveness: '🔗', humiliation_insults: '💔', economic_control: '💰', sexual_coercion: '🚫', blame_shifting: '🔄',
   apology_cycle: '🔁', threats_about_children: '🧒', self_harm_threat: '🆘',
 };
 // Offline rules (English + Amharic + Afaan Oromoo keywords). Rough, but they work with no connection.
 const LENS_RULES = [
+  // Physical danger first: choking and weapons are among the strongest predictors of being killed.
+  ['strangulation', /\b(chok(e|ed|es|ing)|strangl\w*|throttl\w*|squeez\w* (my|your|her) (neck|throat)|hands? (around|on) (my|your|her) (neck|throat)|can'?t breathe|suffocat\w*|smother\w*)\b|አንቆ|አነቀ|ማነቅ|አንቅሽ|እንቅሽ|አንገቴን|አንገትሽን|ትንፋሽ|morma (koo|kee|ishee)|hudhe|hudhuu|afuura/i],
+  ['weapon', /\b(knife|knives|gun|pistol|rifle|machete|axe|blade|acid|petrol|stab\w*|shoot|shot|with a (stick|rod|bottle|pipe|belt|cable|stone))\b|ቢላ|ካራ|ሽጉጥ|ጠመንጃ|ገጀራ|መጥረቢያ|አሲድ|ቤንዚን|ዱላ|በዱላ|billaa|qawwee|shuguxii|ulee|asiidii/i],
+  ['physical_violence', /\b(hit(s|ting)?|beat(s|ing|en)?|slap\w*|punch\w*|kick\w*|push(ed|es|ing)?|shov\w*|drag\w*|pull\w* (my|your|her) hair|bit(e|es|ten)|smack\w*|whip\w*|burn\w*|threw|throw\w* (things|it|her|me)|thrash\w*|slam\w*|bruis\w*|black eye|bleed\w*|injur\w*)\b|መታ|ይመታ|እመታ|መምታት|ደበደ|እደበድ|ድብደባ|በጥፊ|ጥፊ|ረገጠ|እረግጥ|ገፋ|ጎተተ|አቃጠለ|ቆሰለ|ደማ|rukut|dhaha|dhaane|kabal|dhiit|dhiib|gubaa|madaa|dhiiga/i],
   ['threat_to_kill', /\b(kill|murder|dead|end you|bury you)\b|ይገድ|እገድል|ቀብር|ni ajjeesa|si ajjeesa/i],
   ['threats_about_children', /\b(the (kids|children)|take the (kids|children)|never see (the )?(kids|children))\b|ልጆች|ijoollee/i],
   ['threat_of_violence', /\b(beat you|hit you|hurt you|you will (regret|pay|see)|break your|teach you a lesson)\b|እመታ|ትጸጸ|ታያለሽ|si rukuta|ni gaabbatta/i],
@@ -30,8 +35,8 @@ function lensOffline(text) {
   const signals = [];
   for (const [type, re] of LENS_RULES) { const m = text.match(re); if (m) signals.push({ type, quote: m[0], explanation: t('sig_' + type + '_why') }); }
   const types = signals.map(s => s.type);
-  const risk = types.some(x => ['threat_to_kill', 'threats_about_children'].includes(x)) ? 'critical'
-    : types.includes('threat_of_violence') || types.includes('sexual_coercion') || signals.length >= 3 ? 'high' : signals.length ? 'medium' : 'low';
+  const risk = types.some(x => ['threat_to_kill', 'threats_about_children', 'strangulation', 'weapon'].includes(x)) ? 'critical'
+    : types.some(x => ['physical_violence', 'threat_of_violence', 'sexual_coercion'].includes(x)) || signals.length >= 3 ? 'high' : signals.length ? 'medium' : 'low';
   return { risk_level: risk, signals, summary: signals.length ? t('lensOfflineSummary') : t('lensNone'), advice: signals.length ? [t('lensAdv1'), t('lensAdv2'), t('lensAdv3')] : [], offline: true };
 }
 const RISK_COLORS = { low: 'r-low', medium: 'r-medium', high: 'r-high', critical: 'r-critical' };

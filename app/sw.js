@@ -1,7 +1,7 @@
 // Offline support. Network first, so every new deploy shows up right away;
 // the cache is only used when there is no connection. API calls are never cached.
-const CACHE = 'hersolution-v6';
-const FILES = ['./', './index.html', './styles.css', './app.js', './i18n.js', './content.js', './features.js', './extras.js', './insight.js',
+const CACHE = 'hersolution-v7';
+const FILES = ['./', './index.html', './styles.css', './app.js', './i18n.js', './content.js', './features.js', './extras.js', './insight.js', './fakecall.js',
   './manifest.json', './icon.svg', './icon-192.png', './services.json'];
 
 self.addEventListener('install', e => {

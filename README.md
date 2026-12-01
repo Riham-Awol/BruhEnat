@@ -53,7 +53,7 @@ Caseworkers handle cases on a separate dashboard. AI helps them see first who is
   - shake the phone or hold the button;
   - sends an SMS with her GPS location to trusted contacts and gives a one-tap call to police (991);
   - records audio as evidence;
-  - fake incoming call to escape a situation.
+  - a realistic fake incoming call (caller name, ringtone and vibration, an in-call timer, and an optional voice saying "come home now") to escape a situation.
 
 ## Deploy to Vercel
 
@@ -115,6 +115,7 @@ app/                  static PWA (served by Vercel)
   features.js         evidence vault, safe walk, voice, safety plan
   extras.js           home, silent alarm, healing journey, calm corner, nearest help
   insight.js          Pattern Lens, escalation meter, Tell it once
+  fakecall.js         realistic fake incoming call (ringtone, in-call screen, optional voice)
   content.js          learning content, quiz, risk check, offline AI guidance
   services.json       service directory (also used by the AI)
   i18n.js             translations (en / am / om)
