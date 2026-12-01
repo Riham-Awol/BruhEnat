@@ -26,7 +26,7 @@
 
 <section id="main" class="view hidden">
   <header class="top">
-    <strong>Bruh Enat</strong>
+    <strong class="brand">Her <span>Solution</span></strong>
     <div class="top-actions">
       <select id="lang" aria-label="Language">
         <option value="en">English</option>
@@ -46,6 +46,7 @@
     </div>
     <div id="chatLog" class="chat-log" aria-live="polite"></div>
     <form id="chatForm" class="chat-input">
+      <button type="button" class="mic" data-mic="chatText" aria-label="Speak">🎤</button>
       <input id="chatText" autocomplete="off" data-i18n-ph="askPlaceholder" placeholder="Type your question…">
       <button data-i18n="send">Send</button>
     </form>
@@ -58,6 +59,10 @@
       <h3 data-i18n="reportTitle">Report confidentially</h3>
       <p class="small muted" data-i18n="reportHint">You can stay anonymous. Your report is encrypted, and only trained caseworkers can read it. You will get a case ID and code so you can follow up safely.</p>
       <form id="reportForm">
+        <div class="seg" role="radiogroup">
+          <label><input type="radio" name="reporter" value="survivor" checked><span data-i18n="forMe">It happened to me</span></label>
+          <label><input type="radio" name="reporter" value="witness"><span data-i18n="forOther">I'm reporting for someone else</span></label>
+        </div>
         <label class="col"><span data-i18n="rType">What happened?</span>
           <select name="type" required>
             <option value="physical" data-i18n="typePhysical">Physical violence</option>
@@ -80,7 +85,8 @@
             <option value="stranger" data-i18n="pStranger">Stranger</option>
             <option value="authority" data-i18n="pAuthority">Teacher / employer / official</option>
           </select></label>
-        <label class="col"><span data-i18n="rDesc">Tell us what happened (as much or as little as you want)</span><textarea name="description" rows="4"></textarea></label>
+        <label class="col"><span data-i18n="rDesc">Tell us what happened (as much or as little as you want)</span>
+          <span class="with-mic"><textarea name="description" id="rDescription" rows="4"></textarea><button type="button" class="mic" data-mic="rDescription" aria-label="Speak">🎤</button></span></label>
         <label class="switch-row"><span data-i18n="rOngoing">It is still happening / I am at risk now</span><input type="checkbox" name="ongoing"></label>
         <fieldset class="col"><legend data-i18n="rNeeds">What help do you want?</legend>
           <label class="check"><input type="checkbox" name="needs" value="health"><span data-i18n="nHealth">Medical care</span></label>
@@ -89,6 +95,7 @@
           <label class="check"><input type="checkbox" name="needs" value="shelter"><span data-i18n="nShelter">Safe place to stay</span></label>
           <label class="check"><input type="checkbox" name="needs" value="police"><span data-i18n="nPolice">Report to police</span></label>
         </fieldset>
+        <label class="switch-row"><span data-i18n="rAttachVault">Attach evidence fingerprints from my vault</span><input type="checkbox" name="attachVault"></label>
         <label class="switch-row"><span data-i18n="rAnon">Stay anonymous</span><input type="checkbox" name="anonymous" checked></label>
         <div id="contactFields" class="hidden">
           <label class="col"><span data-i18n="rName">Name or nickname</span><input name="name"></label>
@@ -106,7 +113,7 @@
       <ul id="caseList" class="list"></ul>
       <details class="flat"><summary class="small" data-i18n="addCase">Follow up on a case from another device</summary>
         <form id="caseLookup" class="row">
-          <input name="caseId" placeholder="BE-XXXX-XXXX" required>
+          <input name="caseId" placeholder="HS-XXXX-XXXX" required>
           <input name="code" data-i18n-ph="code" placeholder="Code" required>
           <button data-i18n="open">Open</button>
         </form>
@@ -132,6 +139,18 @@
       <div class="meter"><div id="shakeMeter"></div></div>
       <label class="switch-row"><span data-i18n="recordToggle">Record audio as evidence</span><input type="checkbox" id="recordToggle"></label>
     </div>
+    <div class="card" id="safeWalk">
+      <h3 data-i18n="walkTitle">🚶‍♀️ Safe walk</h3>
+      <p class="small muted" data-i18n="walkHint">Going somewhere that feels unsafe? Start a timer. If you don't tap "I'm safe" in time, your SOS alert starts automatically.</p>
+      <div id="walkSetup" class="row">
+        <select id="walkMins"><option value="10">10 min</option><option value="20" selected>20 min</option><option value="30">30 min</option><option value="60">60 min</option></select>
+        <button id="walkStart" data-i18n="walkStart">Start</button>
+      </div>
+      <div id="walkActive" class="hidden">
+        <div id="walkLeft" class="walk-time">20:00</div>
+        <div class="row"><button id="walkSafe" class="cancel" data-i18n="walkSafe">I'm safe</button><button id="walkAdd" class="ghost" data-i18n="walkAdd">+10 min</button></div>
+      </div>
+    </div>
     <div class="grid2">
       <button id="fakeCallBtn" class="tile" data-i18n="fakeCall">📞 Fake call</button>
       <a class="tile" href="tel:991" data-i18n="callPolice">📞 Call police 991</a>
@@ -141,6 +160,32 @@
 
   <!-- MORE -->
   <div class="tab hidden" id="tab-more">
+    <div class="card" id="vault">
+      <h3 data-i18n="vaultTitle">🔒 Evidence vault</h3>
+      <p class="small muted" data-i18n="vaultHint">A private, encrypted diary of incidents: dates, what happened, photos of injuries or messages. Only your vault password can open it. Every entry gets a digital fingerprint (SHA-256) that shows it was not changed later. Export it for a lawyer, a doctor or the police.</p>
+      <form id="vaultUnlock" class="row">
+        <input id="vaultPass" type="password" autocomplete="off" data-i18n-ph="vaultPass" placeholder="Vault password" required minlength="4">
+        <button id="vaultUnlockBtn" data-i18n="unlock">Unlock</button>
+      </form>
+      <p id="vaultMsg" class="small muted"></p>
+      <div id="vaultOpen" class="hidden">
+        <form id="vaultForm">
+          <label class="col"><span data-i18n="vWhen">Date and time</span><input name="at" type="datetime-local" required></label>
+          <label class="col"><span data-i18n="vTitle">What happened (short)</span><input name="title" required maxlength="200"></label>
+          <label class="col"><span data-i18n="vNotes">Details: injuries, witnesses, threats, messages</span>
+            <span class="with-mic"><textarea name="notes" id="vNotes" rows="3"></textarea><button type="button" class="mic" data-mic="vNotes" aria-label="Speak">🎤</button></span></label>
+          <label class="col"><span data-i18n="vPhotos">Photos (optional)</span><input name="photos" type="file" accept="image/*" multiple></label>
+          <button class="primary" data-i18n="vSave">Save to vault</button>
+        </form>
+        <ul id="vaultList" class="list"></ul>
+        <div class="grid2"><button id="vaultExport" class="tile" data-i18n="vExport">📄 Export / print</button><button id="vaultLock" class="tile" data-i18n="vLock">🔒 Lock</button></div>
+      </div>
+    </div>
+    <details id="planBox"><summary data-i18n="planTitle">🛡️ My safety plan</summary>
+      <p class="small muted" data-i18n="planHint">Plan ahead for an emergency. Nothing is saved: print it or memorise it.</p>
+      <form id="planForm"></form>
+      <button id="planBtn" class="primary" data-i18n="planMake">Create my plan</button>
+    </details>
     <div class="card">
       <h3 data-i18n="trusted">Trusted contacts</h3>
       <p class="small muted" data-i18n="trustedHint">They get an SMS with your live location when you trigger SOS.</p>
@@ -206,5 +251,6 @@
 <script src="i18n.js"></script>
 <script src="content.js"></script>
 <script src="app.js"></script>
+<script src="features.js"></script>
 </body>
 </html>

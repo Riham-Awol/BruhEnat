@@ -336,12 +336,17 @@ f.anonymous.onchange = () => $('contactFields').classList.toggle('hidden', f.ano
 f.onsubmit = async e => {
   e.preventDefault();
   const report = {
-    type: f.type.value, when: f.when.value, where: f.where.value, perpetrator: f.perpetrator.value,
+    reporter: f.reporter.value, type: f.type.value, when: f.when.value, where: f.where.value, perpetrator: f.perpetrator.value,
     description: f.description.value, ongoing: f.ongoing.checked, anonymous: f.anonymous.checked,
     needs: [...f.querySelectorAll('[name=needs]:checked')].map(x => x.value), language: settings.lang,
   };
   if (!report.anonymous) Object.assign(report, { name: f.name.value, phone: f.phone.value, safeTime: f.safeTime.value, safeToCall: f.safeToCall.checked });
   if (!report.description.trim() && !report.needs.length) return alert(t('reportEmpty'));
+  if (f.attachVault.checked) {
+    const ev = window.vaultFingerprints && window.vaultFingerprints();
+    if (!ev) { alert(t('vaultUnlockFirst')); return; }
+    report.evidence = ev;
+  }
   if (f.shareLoc.checked) { const c = await getLocation(); if (c) { report.lat = c.latitude; report.lng = c.longitude; } }
   f.querySelector('button.primary').disabled = true;
   try {

@@ -1,0 +1,10 @@
+{
+  "name": "her-solution",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Her Solution: confidential GBV reporting, support services and AI guidance",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": { "start": "node server/server.js", "dev": "node --watch server/server.js" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.15.0" }
+}
