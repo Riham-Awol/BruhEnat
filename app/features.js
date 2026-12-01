@@ -152,9 +152,10 @@ $('vaultForm').onsubmit = async e => {
   f.title.value = ''; f.notes.value = ''; f.photos.value = '';
   renderVault();
 };
-async function makeEntry({ at, title, notes, photos = [], severity = 3 }) {
+async function makeEntry({ at, title, notes, photos = [], severity = 3, audio = null }) {
   const entry = { at, title, notes, photos, severity, savedAt: new Date().toISOString() };
-  entry.sha256 = await sha256(JSON.stringify([entry.at, entry.title, entry.notes, entry.photos, entry.savedAt, entry.severity]));
+  if (audio) entry.audio = audio; // data: URL of a voice recording
+  entry.sha256 = await sha256(JSON.stringify([entry.at, entry.title, entry.notes, entry.photos, entry.savedAt, entry.severity].concat(audio ? [audio] : [])));
   return entry;
 }
 async function addEntry(entry) {
@@ -164,12 +165,13 @@ async function addEntry(entry) {
 }
 // Used by Pattern Lens and Tell It Once (insight.js).
 window.vaultIsOpen = () => !!vaultKey;
-window.vaultAll = () => (vaultKey ? vaultEntries.map(({ photos, ...x }) => ({ ...x, photoCount: photos.length })) : null);
+window.vaultAll = () => (vaultKey ? vaultEntries.map(({ photos, audio, ...x }) => ({ ...x, photoCount: photos.length, hasAudio: !!audio })) : null);
 window.vaultAdd = async e => vaultKey ? addEntry(await makeEntry(e)) : false;
 function renderVault() {
   if (window.onVaultChange) window.onVaultChange();
-  $('vaultList').innerHTML = vaultEntries.length ? vaultEntries.map((x, i) => `<li><span><b>${esc(new Date(x.at).toLocaleString())}</b><br>${esc(x.title)}${x.photos.length ? ` · 📷${x.photos.length}` : ''}
-    <br><span class="hash">#${x.sha256.slice(0, 16)}…</span></span><button data-vdel="${i}" aria-label="Delete">✕</button></li>`).join('') : `<li class="muted small">${t('vaultEmpty')}</li>`;
+  if (window.renderPendingAudio) window.renderPendingAudio();
+  $('vaultList').innerHTML = vaultEntries.length ? vaultEntries.map((x, i) => `<li><span><b>${esc(new Date(x.at).toLocaleString())}</b><br>${esc(x.title)}${x.photos.length ? ` · 📷${x.photos.length}` : ''}${x.audio ? ' · 🎙️' : ''}
+    ${x.audio ? `<audio controls preload="none" src="${x.audio}"></audio>` : ''}<br><span class="hash">#${x.sha256.slice(0, 16)}…</span></span><button data-vdel="${i}" aria-label="Delete">✕</button></li>`).join('') : `<li class="muted small">${t('vaultEmpty')}</li>`;
   $('vaultList').querySelectorAll('[data-vdel]').forEach(b => b.onclick = async () => {
     if (!confirm(t('vaultDelete'))) return;
     vaultEntries.splice(+b.dataset.vdel, 1); await vaultSave(); renderVault();
@@ -184,7 +186,7 @@ $('vaultExport').onclick = () => {
   <h1>Incident record</h1><p>Exported ${esc(new Date().toLocaleString())} from Her Solution. ${vaultEntries.length} entries.
   Each fingerprint is a SHA-256 hash of the entry as it was saved; any later change would change it.</p>
   ${vaultEntries.map((x, i) => `<div class="e"><h3>${i + 1}. ${esc(new Date(x.at).toLocaleString())}: ${esc(x.title)}</h3>
-    <p style="white-space:pre-wrap">${esc(x.notes)}</p>${x.photos.map(p => `<img src="${p}">`).join('')}
+    <p style="white-space:pre-wrap">${esc(x.notes)}</p>${x.photos.map(p => `<img src="${p}">`).join('')}${x.audio ? `<p>🎙️ Audio recording:<br><audio controls src="${x.audio}"></audio></p>` : ''}
     <div class="h">Recorded ${esc(new Date(x.savedAt).toLocaleString())} · SHA-256 ${x.sha256}</div></div>`).join('')}
   <script>setTimeout(()=>print(),400)<\/script>`);
   w.document.close();

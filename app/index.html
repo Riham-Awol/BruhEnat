@@ -197,6 +197,18 @@
       <label class="col"><span data-i18n="fcDelayLabel">Ring after</span>
         <select id="fcDelay"><option value="5">5 sec</option><option value="30">30 sec</option><option value="60">1 min</option><option value="120">2 min</option></select></label>
       <label class="switch-row"><span data-i18n="fcVoiceLabel">Play a voice when I answer</span><input type="checkbox" id="fcVoice"></label>
+      <div class="rec-box">
+        <b data-i18n="fcRecTitle">🎙️ Record the caller's real voice</b>
+        <p class="small muted" data-i18n="fcRecHint">Ask your mom, sister or a friend to say something like: "Hello? Where are you? Come home right now, it's urgent…" with short pauses so you can answer. It plays when you accept the fake call and sounds completely real.</p>
+        <div class="rec-row">
+          <button type="button" id="fcRecBtn" class="rec-btn"><span class="dot"></span><span id="fcRecLabel" data-i18n="fcRecStart">Record</span></button>
+          <button type="button" id="fcRecPlay" class="pill-btn ghosty" disabled data-i18n="fcRecPlay">▶ Play</button>
+          <button type="button" id="fcRecDel" class="pill-btn ghosty" disabled data-i18n="fcRecDel">🗑 Delete</button>
+        </div>
+        <p id="fcRecStatus" class="small muted"></p>
+      </div>
+      <p class="small muted" data-i18n="fcSecretHint">🤫 During the fake call, tapping the "audio" button secretly records what is happening around you. The recording waits safely on your phone and goes into your evidence vault the next time you unlock it.</p>
+      <button type="button" id="fcMicTest" class="ghost" data-i18n="fcMicTest">Allow microphone now (so no pop-up appears during a call)</button>
     </details>
     <div class="grid2">
       <button id="fakeCallBtn" class="tile" data-i18n="fakeCall">📞 Fake call</button>
@@ -228,6 +240,7 @@
           <label class="col"><span data-i18n="vPhotos">Photos (optional)</span><input name="photos" type="file" accept="image/*" multiple></label>
           <button class="primary" data-i18n="vSave">Save to vault</button>
         </form>
+        <div id="pendingAudio"></div>
         <ul id="vaultList" class="list"></ul>
         <div class="grid2"><button id="vaultExport" class="tile" data-i18n="vExport">📄 Export / print</button><button id="vaultLock" class="tile" data-i18n="vLock">🔒 Lock</button></div>
       </div>
@@ -348,7 +361,7 @@
     <div class="ios-grid">
       <button type="button" class="ios-tool"><span>🔇</span>mute</button>
       <button type="button" class="ios-tool"><span>⌨️</span>keypad</button>
-      <button type="button" class="ios-tool"><span>🔊</span>audio</button>
+      <button type="button" class="ios-tool" id="fcAudioBtn"><span>🔊</span>audio</button>
       <button type="button" class="ios-tool"><span>➕</span>add call</button>
       <button type="button" class="ios-tool"><span>📹</span>FaceTime</button>
       <button type="button" class="ios-tool"><span>👤</span>contacts</button>
@@ -364,5 +377,6 @@
 <script src="extras.js"></script>
 <script src="insight.js"></script>
 <script src="fakecall.js"></script>
+<script src="voicerec.js"></script>
 </body>
 </html>

@@ -318,7 +318,20 @@ mark { background: var(--pink); color: var(--ink); border-radius: 4px; padding: 
 .ios-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 20px; margin-bottom: 48px; justify-items: center; }
 .ios-tool span { display: grid; place-items: center; width: 76px; height: 76px; border-radius: 50%; background: rgba(255,255,255,.16);
   -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); font-size: 26px; filter: grayscale(1) brightness(1.6); }
-.ios-tool.on span { background: #fff; filter: grayscale(1) brightness(.2); }
+.ios-tool.on span { background: #fff; filter: grayscale(1); }
 .ios-btn.end { margin: 0 auto; border: 0; }
 body.in-call { overflow: hidden; }
 @media (max-width: 360px) { .ios-ringing, .ios-active { padding: 0 24px; } .ios-btn, .ios-tool span { width: 66px; height: 66px; } }
+
+/* ---------- recorded caller voice & secret recordings ---------- */
+.rec-box { margin: 12px 0; padding: 14px; border-radius: 16px; background: var(--blush); }
+.rec-box p { margin: 6px 0 10px; }
+.rec-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rec-btn { display: inline-flex; align-items: center; gap: 8px; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--paper); color: var(--ink); font-weight: 700; box-shadow: var(--shadow); }
+.rec-btn .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--sos); }
+.rec-btn.recording { background: var(--sos); color: #fff; } .rec-btn.recording .dot { background: #fff; animation: pulse 1s infinite; }
+.pill-btn.ghosty { background: var(--paper); color: var(--rose-deep); border: 1.5px solid var(--pink); padding: 9px 14px; }
+.pill-btn:disabled { opacity: .45; }
+.pending { margin: 10px 0; padding: 14px; border-radius: 16px; background: var(--butter); border: 2px dashed var(--butter-deep); }
+.pending p { margin: 4px 0; }
+#vaultList audio, .pending audio { display: block; width: 100%; max-width: 280px; height: 36px; margin: 6px 0; }

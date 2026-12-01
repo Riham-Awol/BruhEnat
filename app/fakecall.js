@@ -56,6 +56,7 @@ function showCall() {
 }
 function endFakeCall() {
   stopRingtone(); clearInterval(fcCallTimer); clearTimeout(fcPending);
+  if (window.onFakeCallEnd) window.onFakeCallEnd();
   try { speechSynthesis.cancel(); } catch {}
   $('fakeCall').classList.add('hidden'); document.body.classList.remove('in-call');
 }
@@ -76,7 +77,8 @@ $('answerCall').onclick = () => {
   const start = Date.now();
   const tick = () => { const s = Math.floor((Date.now() - start) / 1000); $('fcSub').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; };
   tick(); fcCallTimer = setInterval(tick, 1000);
-  if (settings.fakeVoice !== false && 'speechSynthesis' in window) {
+  if (window.playCallerVoice && window.playCallerVoice()) { /* her recorded caller voice is playing */ }
+  else if (settings.fakeVoice !== false && 'speechSynthesis' in window) {
     setTimeout(() => {
       const lang = settings.lang in FC_VOICE ? settings.lang : 'en';
       const u = new SpeechSynthesisUtterance(FC_VOICE[lang]);

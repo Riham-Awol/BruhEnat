@@ -403,6 +403,7 @@ $('caseLookup').onsubmit = e => { e.preventDefault(); openCase(e.target.caseId.v
 // ---------- wipe ----------
 $('wipeBtn').onclick = () => {
   if (!confirm(t('wipeConfirm'))) return;
+  if (window.onWipe) window.onWipe();
   try { Object.keys(localStorage).filter(k => k.startsWith('be_')).forEach(k => localStorage.removeItem(k)); } catch {}
   location.reload();
 };
