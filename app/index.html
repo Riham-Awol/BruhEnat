@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Calculator</title><!-- neutral title on purpose: disguise mode -->
+  <meta name="theme-color" content="#1b1026">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- 1. DISGUISE MODE: looks like a calculator. Type your PIN then "=" to open the app. -->
+<section id="disguise" class="view">
+  <div class="calc">
+    <div id="calcDisplay" class="calc-display">0</div>
+    <div class="calc-keys">
+      <button>7</button><button>8</button><button>9</button><button>÷</button>
+      <button>4</button><button>5</button><button>6</button><button>×</button>
+      <button>1</button><button>2</button><button>3</button><button>−</button>
+      <button>C</button><button>0</button><button>=</button><button>+</button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. MAIN APP -->
+<section id="main" class="view hidden">
+  <header class="top">
+    <strong>Bruh Enat</strong>
+    <div class="top-actions">
+      <select id="lang" aria-label="Language">
+        <option value="en">English</option>
+        <option value="am">አማርኛ</option>
+        <option value="om">Afaan Oromoo</option>
+      </select>
+      <button id="quickExit" class="exit" data-i18n="quickExit">Quick exit</button>
+    </div>
+  </header>
+
+  <!-- SOS tab -->
+  <div class="tab" id="tab-sos">
+    <button id="sosBtn" class="sos" data-i18n="sos">SOS</button>
+    <p class="hint" data-i18n="sosHint">Press and hold, or shake your phone hard 4 times</p>
+
+    <div class="card">
+      <label class="switch-row">
+        <span data-i18n="shakeToggle">Shake to alert</span>
+        <input type="checkbox" id="shakeToggle">
+      </label>
+      <p id="shakeStatus" class="small muted" data-i18n="shakeOff">Off</p>
+      <div class="meter"><div id="shakeMeter"></div></div>
+      <label class="switch-row">
+        <span data-i18n="recordToggle">Record audio as evidence</span>
+        <input type="checkbox" id="recordToggle" checked>
+      </label>
+    </div>
+
+    <div class="grid2">
+      <button id="fakeCallBtn" class="tile" data-i18n="fakeCall">📞 Fake call</button>
+      <a class="tile" href="tel:991" data-i18n="callPolice">🚓 Call police 991</a>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="history">Alert history</h3>
+      <ul id="history" class="list small"></ul>
+    </div>
+  </div>
+
+  <!-- Contacts tab -->
+  <div class="tab hidden" id="tab-contacts">
+    <div class="card">
+      <h3 data-i18n="trusted">Trusted contacts</h3>
+      <p class="small muted" data-i18n="trustedHint">They get an SMS with your live location when you trigger SOS.</p>
+      <ul id="contactList" class="list"></ul>
+      <form id="contactForm" class="row">
+        <input id="cName" data-i18n-ph="name" placeholder="Name" required>
+        <input id="cPhone" type="tel" placeholder="+2519…" required>
+        <button data-i18n="add">Add</button>
+      </form>
+    </div>
+    <div class="card">
+      <h3 data-i18n="settings">Settings</h3>
+      <label class="col"><span data-i18n="pinLabel">Disguise PIN (type it on the calculator, then =)</span>
+        <input id="pinInput" inputmode="numeric" maxlength="8"></label>
+      <label class="col"><span data-i18n="countdownLabel">Seconds before alert is sent (time to cancel)</span>
+        <input id="countdownInput" type="number" min="0" max="30"></label>
+      <label class="switch-row"><span data-i18n="disguiseToggle">Start in calculator disguise</span>
+        <input type="checkbox" id="disguiseToggle"></label>
+    </div>
+  </div>
+
+  <!-- Learn tab -->
+  <div class="tab hidden" id="tab-learn">
+    <div id="learnCards"></div>
+    <div class="card">
+      <h3 data-i18n="quiz">Quick quiz</h3>
+      <div id="quiz"></div>
+    </div>
+  </div>
+
+  <!-- Risk check tab -->
+  <div class="tab hidden" id="tab-risk">
+    <div class="card">
+      <h3 data-i18n="riskTitle">Am I safe? — private risk check</h3>
+      <p class="small muted" data-i18n="riskHint">Answers stay on this phone. Nothing is sent anywhere.</p>
+      <form id="riskForm"></form>
+      <button id="riskBtn" class="primary" data-i18n="riskBtn">See my result</button>
+      <div id="riskResult"></div>
+    </div>
+  </div>
+
+  <!-- Help tab -->
+  <div class="tab hidden" id="tab-help">
+    <div class="card">
+      <h3 data-i18n="helpTitle">Get help now</h3>
+      <ul class="list" id="helplines"></ul>
+      <p class="small muted" data-i18n="helpNote">Numbers work offline. Ask your local organisers to verify GBV hotlines for your region.</p>
+    </div>
+  </div>
+
+  <nav class="tabs">
+    <button data-tab="sos" class="active" data-i18n="tSos">SOS</button>
+    <button data-tab="contacts" data-i18n="tContacts">Contacts</button>
+    <button data-tab="learn" data-i18n="tLearn">Learn</button>
+    <button data-tab="risk" data-i18n="tRisk">Risk check</button>
+    <button data-tab="help" data-i18n="tHelp">Help</button>
+  </nav>
+</section>
+
+<!-- Countdown overlay -->
+<div id="countdown" class="overlay hidden">
+  <p data-i18n="sending">Sending alert in</p>
+  <div id="countNum" class="big">5</div>
+  <button id="cancelSos" class="cancel" data-i18n="cancel">I'm safe — cancel</button>
+</div>
+
+<!-- Alert-sent overlay -->
+<div id="sent" class="overlay hidden">
+  <h2 data-i18n="sentTitle">Alert ready</h2>
+  <p id="sentInfo" class="small"></p>
+  <a id="smsLink" class="tile" data-i18n="sendSms">📩 Send SMS to contacts</a>
+  <a class="tile" href="tel:991" data-i18n="callPolice">🚓 Call police 991</a>
+  <button id="stopRec" class="tile hidden" data-i18n="stopRec">⏹ Stop recording</button>
+  <a id="recLink" class="small hidden" data-i18n="downloadRec">Download recording</a>
+  <button id="closeSent" class="ghost" data-i18n="close">Close</button>
+</div>
+
+<!-- Fake call overlay -->
+<div id="fakeCall" class="overlay call hidden">
+  <p class="small">Incoming call</p>
+  <h2>Mom</h2>
+  <div class="row center">
+    <button id="declineCall" class="round red">✕</button>
+    <button id="answerCall" class="round green">✓</button>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
+<script src="content.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
