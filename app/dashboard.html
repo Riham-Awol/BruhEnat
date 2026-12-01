@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caseworker Dashboard</title>
+<meta name="robots" content="noindex">
+<style>
+  :root { --bg:#f6f4fa; --card:#fff; --text:#1f1630; --muted:#6b5f80; --accent:#6d28d9; --line:#e5e0ee; --urgent:#e11d48; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, "Noto Sans Ethiopic", sans-serif; background:var(--bg); color:var(--text); }
+  header { background:var(--accent); color:#fff; padding:14px 16px; display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; }
+  main { max-width:1100px; margin:0 auto; padding:16px; display:grid; grid-template-columns: 340px 1fr; gap:16px; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+  .item { padding:10px; border-radius:8px; cursor:pointer; border:1px solid transparent; }
+  .item:hover, .item.sel { border-color:var(--accent); background:#f3effc; }
+  .pill { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:999px; background:#ede9fe; margin-right:4px; }
+  .pill.urgent { background:var(--urgent); color:#fff; } .pill.unread { background:#fde68a; }
+  .muted { color:var(--muted); font-size:.85rem; }
+  .stats { display:flex; gap:10px; flex-wrap:wrap; }
+  .stats div { background:rgba(255,255,255,.15); padding:4px 10px; border-radius:8px; }
+  .msg { padding:8px 10px; border-radius:8px; margin:6px 0; background:#f3effc; } .msg.caseworker { background:#e0e7ff; }
+  input, select, textarea, button { font:inherit; } textarea, input { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; }
+  button { background:var(--accent); color:#fff; border:0; border-radius:8px; padding:8px 14px; cursor:pointer; }
+  dl { display:grid; grid-template-columns: 140px 1fr; gap:4px 10px; } dt { color:var(--muted); }
+  #login { max-width:360px; margin:60px auto; }
+</style>
+</head>
+<body>
+<header><strong>Bruh Enat · Caseworker dashboard</strong><div class="stats" id="stats"></div></header>
+<div id="login" class="card">
+  <p>Enter the caseworker token (printed when the server starts).</p>
+  <form id="loginForm"><input id="token" type="password" placeholder="Token" required><p><button>Sign in</button></p></form>
+  <p id="err" class="muted"></p>
+</div>
+<main id="app" hidden>
+  <div class="card"><select id="filter"><option value="">All statuses</option><option>received</option><option>in_review</option><option>referred</option><option>closed</option></select><div id="list"></div></div>
+  <div class="card" id="detail"><p class="muted">Select a case.</p></div>
+</main>
+<script>
+let TOKEN = sessionStorage.getItem('cw') || '', reports = [], selected = null;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const api = (p, o = {}) => fetch(p, { ...o, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN } })
+  .then(r => { if (r.status === 401) throw new Error('auth'); return r.json(); });
+async function load() {
+  try { reports = (await api('/api/reports')).reports; }
+  catch { sessionStorage.removeItem('cw'); document.getElementById('login').hidden = false; document.getElementById('app').hidden = true; document.getElementById('err').textContent = 'Wrong token.'; return; }
+  document.getElementById('login').hidden = true; document.getElementById('app').hidden = false;
+  const count = s => reports.filter(r => r.status === s).length;
+  document.getElementById('stats').innerHTML = `<div>Urgent open: ${reports.filter(r => r.urgent && r.status !== 'closed').length}</div><div>New: ${count('received')}</div><div>In review: ${count('in_review')}</div><div>Referred: ${count('referred')}</div>`;
+  renderList(); if (selected) renderDetail(selected);
+}
+function renderList() {
+  const f = document.getElementById('filter').value;
+  document.getElementById('list').innerHTML = reports.filter(r => !f || r.status === f).map(r => `
+    <div class="item ${r.caseId === selected ? 'sel' : ''}" data-id="${r.caseId}">
+      <b>${r.caseId}</b> ${r.urgent ? '<span class="pill urgent">URGENT</span>' : ''}${r.unread ? '<span class="pill unread">new msg</span>' : ''}
+      <div class="muted">${esc(r.report.type)} · ${esc(r.status)} · ${new Date(r.createdAt).toLocaleString()}</div>
+      <div class="muted">Needs: ${esc(r.report.needs.join(', ') || '—')}</div></div>`).join('') || '<p class="muted">No reports.</p>';
+  document.querySelectorAll('.item').forEach(el => el.onclick = () => { selected = el.dataset.id; api(`/api/reports/${selected}/read`, { method: 'POST', body: '{}' }); renderList(); renderDetail(selected); });
+}
+function renderDetail(id) {
+  const r = reports.find(x => x.caseId === id); if (!r) return;
+  const rep = r.report, c = rep.contact;
+  const map = rep.lat != null ? `<a href="https://maps.google.com/?q=${rep.lat},${rep.lng}" target="_blank" rel="noopener">open map</a>` : '—';
+  document.getElementById('detail').innerHTML = `
+    <h2 style="margin-top:0">${r.caseId} ${r.urgent ? '<span class="pill urgent">ongoing / at risk</span>' : ''}</h2>
+    <dl><dt>Type</dt><dd>${esc(rep.type)}</dd><dt>When</dt><dd>${esc(rep.when || '—')}</dd><dt>Where</dt><dd>${esc(rep.where || '—')} · ${map}</dd>
+    <dt>Perpetrator</dt><dd>${esc(rep.perpetrator || '—')}</dd><dt>Needs</dt><dd>${esc(rep.needs.join(', ') || '—')}</dd>
+    <dt>Language</dt><dd>${esc(rep.language)}</dd>
+    <dt>Contact</dt><dd>${c ? `${esc(c.name)} · ${esc(c.phone)} · safe time: ${esc(c.safeTime || '—')} · ${c.safeToCall ? 'calls OK' : '<b>SMS only, do not call</b>'}` : 'Anonymous: reply through messages below'}</dd></dl>
+    <h3>Description</h3><p style="white-space:pre-wrap">${esc(rep.description || '—')}</p>
+    <p>Status: <select id="status">${['received','in_review','referred','closed'].map(s => `<option ${s === r.status ? 'selected' : ''}>${s}</option>`).join('')}</select></p>
+    <h3>Messages</h3>${r.messages.map(m => `<div class="msg ${m.from}"><div class="muted">${m.from} · ${new Date(m.at).toLocaleString()}</div>${esc(m.text)}</div>`).join('') || '<p class="muted">No messages yet.</p>'}
+    <form id="msgForm"><textarea name="text" rows="3" placeholder="Message to survivor (they see it when they check their case)"></textarea><p><button>Send message</button></p></form>`;
+  document.getElementById('status').onchange = async e => { await api(`/api/reports/${id}`, { method: 'PATCH', body: JSON.stringify({ status: e.target.value }) }); load(); };
+  document.getElementById('msgForm').onsubmit = async e => { e.preventDefault(); await api(`/api/reports/${id}/messages`, { method: 'POST', body: JSON.stringify({ text: e.target.text.value }) }); load(); };
+}
+document.getElementById('filter').onchange = renderList;
+document.getElementById('loginForm').onsubmit = e => { e.preventDefault(); TOKEN = document.getElementById('token').value; sessionStorage.setItem('cw', TOKEN); load(); };
+if (TOKEN) load();
+setInterval(() => TOKEN && !document.getElementById('app').hidden && load(), 15000);
+</script>
+</body>
+</html>

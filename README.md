@@ -1,54 +1,67 @@
-# Bruh Enat — GBV Safety & Awareness App (hackathon prototype)
+# Bruh Enat — Confidential GBV Reporting & Support
 
-A mobile-first app for preventing gender-based violence. It sends emergency alerts, teaches people about GBV, and helps catch danger early.
+**Hackathon track: Reporting GBV & Accessing Support**
+> How can technology help women safely report gender-based violence and get the support they need?
+
+Bruh Enat is a mobile-first web app (PWA). It lets a survivor **ask for guidance**, **report confidentially**, **find services** and **follow up on her case** without exposing who she is. Caseworkers handle the cases from a separate dashboard.
+
+## How it answers the challenge
+
+| Challenge point | What we built |
+|---|---|
+| **Secure & confidential reporting** | • Anonymous by default, with no account or name needed.<br>• Reports are **encrypted at rest** (AES-256-GCM).<br>• The survivor gets a **case ID + access code** to follow up from any device.<br>• If there is no internet, the report waits on the phone and **sends automatically** once she is back online.<br>• If she does give contact details, she chooses a safe time and whether calls are OK or SMS only. |
+| **Connecting survivors to services** | • **Service directory** filtered by Health, Legal, Counselling, Shelter, Protection and Police, with one-tap call.<br>• The report form asks **what help she wants**, so caseworkers can refer her straight away.<br>• **Two-way secure messaging** between caseworker and survivor, linked to the case ID.<br>• A caseworker dashboard shows urgent cases first and lets caseworkers set case status. |
+| **AI assistant that guides women** | • A **Claude-powered** chat that answers in the user's language (Amharic, Afaan Oromoo, Tigrinya, English).<br>• It is trauma-informed and safety-first. After sexual assault it stresses the **72-hour window** for PEP and emergency contraception.<br>• It recommends **only services from the verified directory**, so it can't make up phone numbers.<br>• **Offline fallback:** built-in guidance works with no internet or no AI. |
+| **Safety by design** | • Calculator disguise with a PIN.<br>• Quick-exit button.<br>• The chat is never stored.<br>• "Erase all data from this phone" button.<br>• Shake-to-SOS, plus GPS SMS to trusted contacts and police (991).<br>• Private risk check. |
 
 ## Run it
 
 ```bash
-cd app && python3 -m http.server 8000
+cd server
+npm install
+ANTHROPIC_API_KEY=sk-ant-... npm start      # without a key the AI uses offline guidance
 ```
 
-Open `http://localhost:8000` on your phone. Use HTTPS for a real demo (motion sensors, GPS and the microphone only work over HTTPS). Netlify, Vercel or GitHub Pages work. The app opens as a **calculator**: type `1234` then `=` to get in.
+- Survivor app: <http://localhost:8080>. It opens as a calculator: type `1234` then `=`.
+- Caseworker dashboard: <http://localhost:8080/dashboard.html>. The login token is printed when the server starts and saved in `server/data/.caseworker_token`.
 
-## Features
+| Env var | Purpose |
+|---|---|
+| `ANTHROPIC_API_KEY` | Turns on the AI assistant. The model is `claude-opus-5-5` at low effort, with server-side refusal fallback. |
+| `REPORT_KEY` | 64 hex chars used to encrypt reports. Auto-generated into `server/data/` if missing. |
+| `CASEWORKER_TOKEN` | Dashboard password. Auto-generated if missing. |
+| `PORT` | Default 8080. |
 
-| Feature | Challenge track | What it does |
-|---|---|---|
-| **Shake to alert** | Early intervention | 4 hard shakes within 2 s start the SOS. Single bumps and dropped phones (free-fall, then impact) are ignored to cut false alarms. |
-| **Hold-to-SOS + cancel countdown** | Early intervention | Hold the button 1.2 s, then a 5 s countdown with "I'm safe — cancel" (the length can be changed). |
-| **SMS with GPS location** | Early intervention | Pre-fills an SMS to trusted contacts with a Google Maps link to where you are. |
-| **One-tap call to police (991)** | Early intervention | Works offline. |
-| **Audio evidence recording** | Support | Records up to 5 minutes once the alert fires. The file is saved on the device. |
-| **Calculator disguise + PIN** | Safety | An abuser who checks the phone only sees a calculator. |
-| **Quick exit** | Safety | Hides the app at once and opens Google. |
-| **Fake incoming call** | Prevention | A believable excuse to leave a dangerous situation. |
-| **Learn + quiz** | Education | Types of GBV, rights, warning signs, how to help a friend, what to do after an assault. |
-| **Private risk check** | Risk identification | A weighted danger-assessment checklist that gives a low/medium/high result with advice. Nothing leaves the phone. |
-| **Multilingual** | Multilingual | English, Amharic and Afaan Oromoo (drafts that need native review). |
-| **Works offline (PWA)** | Accessibility | A service worker caches the app, so it runs with no data connection. |
+To demo on real phones, deploy with HTTPS (Render, Railway, Fly.io, etc.). Phones block GPS, motion sensors and the microphone on plain HTTP.
 
-## Be honest with the judges about these limits
+## Demo script (3 minutes)
 
-1. **Alerting police directly** needs a partnership or API with the police or a 24/7 dispatch centre. This prototype pre-fills the SMS and the 991 call. `window.BE_ALERT_ENDPOINT` is the hook for posting alerts to a responder dashboard.
-2. **A web app can only detect shakes while it is open on screen.** For background detection with the screen off, and for sending SMS automatically with no tap, build the production version natively (Android foreground service + `SmsManager`, or Flutter/React Native).
-3. **"AI" shake detection:** the current detector uses rules (thresholds, jolt counting, free-fall filtering). Next step: record real shake and non-shake data (walking, running, riding a bajaj) and train a small on-device model, e.g. TensorFlow Lite.
+1. Open the calculator, type `1234=`. Tap **"I was sexually assaulted"** in **Ask**. The AI explains the 72-hour window and points her to a one-stop centre.
+2. Go to **Report** and submit an anonymous report, ticking "still happening" and the help she needs. She gets a case ID and code.
+3. On the **dashboard**, the case shows at the top as URGENT. Set it to "referred" and send a message.
+4. Back on the phone, open **My cases**. She sees the caseworker's reply and answers.
+5. Show **Services**, **Quick exit** and **shake-to-SOS**.
 
-## Roadmap ideas
+## Before real-world use
 
-- **AI chat assistant** in Amharic, Afaan Oromoo and Tigrinya that answers questions about rights and services, with answers checked against trusted sources.
-- **Service map** of one-stop centres, shelters, legal aid and health posts.
-- **Anonymous reporting** for witnesses, with a moderation dashboard for NGOs.
-- **Check-in timer**: "If I don't check in by 9 pm, alert my contacts."
-- **Voice trigger** using a code word.
-- **Feature phone / USSD + SMS version**, for users who don't have smartphones.
-- **Encrypted cloud backup of evidence**, so it survives if the phone is taken.
+- **Service directory:** `app/services.json` contains **sample** entries. Only the police and ambulance numbers are real. Replace the rest with services your team has confirmed with partners (NGOs, one-stop centres, Women & Social Affairs offices).
+- **Translations:** the Amharic and Afaan Oromoo text are drafts. Have native speakers and a GBV specialist review them.
+- **Production security:**
+  - use a real database and a key management service (KMS);
+  - give each caseworker their own account, with audit logs;
+  - use HTTPS only;
+  - set a data-retention policy and a consent text.
+- **Shake-to-SOS:** in a web app this only works while the app is open. A native Android build would be needed for background detection and SMS sent with no tap.
 
-## Files
+## Project layout
 
-- `app/index.html` — screens
-- `app/app.js` — SOS flow, shake detection, disguise, contacts, quiz, risk check
-- `app/content.js` — educational content, quiz, risk questions, helplines
-- `app/i18n.js` — translations
-- `app/sw.js`, `app/manifest.json` — offline / installable PWA
-
-⚠️ Before any public use, have educational content and helpline numbers checked by a local GBV organisation.
+```
+app/                 survivor PWA (static files)
+  index.html         screens: Ask, Report, Services, SOS, More
+  app.js             chat, reporting + offline outbox, case follow-up, services, SOS, disguise
+  content.js         learn content, quiz, risk check, offline AI guidance
+  services.json      service directory (shared with the AI prompt)
+  i18n.js            translations
+  dashboard.html     caseworker dashboard
+server/server.js     API: encrypted reports, case messaging, AI chat, static hosting
+```

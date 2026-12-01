@@ -41,9 +41,37 @@ const RISK_QUESTIONS = [
   { q: 'Do you feel afraid to go home?', w: 3 },
 ];
 
-const HELPLINES = [
-  { name: 'Police', number: '991' },
-  { name: 'Ambulance', number: '907' },
-  { name: 'Fire / emergency', number: '939' },
-  // TODO: add verified GBV hotlines, one-stop centres and legal-aid numbers for your region.
+
+// Conversation starters for the AI assistant.
+const STARTERS = {
+  en: ['I was sexually assaulted', 'My husband hits me', 'I need free legal help', 'I want to talk to someone', 'How do I report safely?'],
+  am: ['ጾታዊ ጥቃት ደርሶብኛል', 'ባሌ ይመታኛል', 'ነጻ የሕግ እርዳታ እፈልጋለሁ', 'የማናግረው ሰው እፈልጋለሁ'],
+  om: ['Gudeedamuun narra ga\'e', 'Abbaan manaa koo na rukuta', 'Gargaarsa seeraa bilisaa barbaada'],
+};
+
+// Offline guidance used when there is no internet or the AI server is unavailable.
+// Rules are matched in order by keyword; `services` are ids from services.json.
+const OFFLINE_GUIDE = [
+  { keys: ['danger', 'kill', 'right now', 'help me', 'አደጋ', 'ይገድለኛል', 'hatattama'],
+    answer: 'If you are in danger right now, call the police on 991 or use the SOS tab. If you can, go to a public place or a trusted neighbour.',
+    services: ['police'] },
+  { keys: ['rape', 'sexual', 'assault', 'forced', 'ጾታዊ', 'አስገድዶ', 'gudeed'],
+    answer: 'I am so sorry this happened. It is not your fault.\n\n1. Go to a health facility as soon as you can, ideally within 72 hours. They can give medicine to prevent HIV (PEP) and pregnancy, and treat injuries.\n2. If you can, keep the clothes you wore and do not wash, so evidence is kept. You can get care even if you do not want to go to the police.\n3. When you are ready, a counsellor and free legal aid can support you.',
+    services: ['onestop', 'counselling', 'legal'] },
+  { keys: ['hit', 'beat', 'husband', 'partner', 'ይመታ', 'ባሌ', 'rukut', 'abbaan manaa'],
+    answer: 'What is happening to you is violence, and you do not deserve it. Some options:\n• Get injuries checked and documented at a health facility. This helps if you decide to take legal action later.\n• Free legal aid can explain protection, divorce, custody and property rights.\n• A shelter can give you a safe place if home is not safe.\n• Make a safety plan: keep ID, money and important numbers somewhere you can reach quickly.\nYou can also report confidentially in the Report tab.',
+    services: ['legal', 'shelter', 'onestop', 'counselling'] },
+  { keys: ['legal', 'law', 'lawyer', 'court', 'divorce', 'ሕግ', 'ጠበቃ', 'seera'],
+    answer: 'Free legal aid services can give advice, help you file a case and represent you in court. Rape, abduction, child marriage, FGM and domestic violence are crimes under Ethiopian law.',
+    services: ['legal', 'police'] },
+  { keys: ['talk', 'sad', 'scared', 'alone', 'counsel', 'ማናግር', 'ፍርሃት', 'haasa'],
+    answer: 'It takes courage to reach out. Talking to a trained counsellor can help with fear, sleep problems and sadness after violence. It is free and confidential.',
+    services: ['counselling'] },
+  { keys: ['report', 'police', 'ሪፖርት', 'ፖሊስ', 'gabaas'],
+    answer: 'You can report in two ways:\n• Confidentially here, in the Report tab. You can stay anonymous and get a case ID to follow up. A caseworker can connect you to services.\n• To the police (991). You can ask a legal aid worker or caseworker to go with you.',
+    services: ['police', 'womenoffice'] },
+  { keys: ['marriage', 'child', 'fgm', 'girl', 'ጋብቻ', 'ግርዛት', 'heeruma'],
+    answer: 'Marriage under 18 and FGM are illegal in Ethiopia. The woreda Women & Social Affairs office and the police can intervene, even before it happens. You can report anonymously in the Report tab.',
+    services: ['womenoffice', 'police'] },
 ];
+const OFFLINE_DEFAULT = 'I can help you find medical care, legal aid, counselling, a safe place to stay, or police. Tell me a little about what you need, or open the Services tab. If you are in danger now, call 991.';

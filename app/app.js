@@ -20,6 +20,7 @@ function applyLang() {
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   $('lang').value = settings.lang;
   renderContacts(); renderHistory(); updateShakeStatus();
+  if (typeof renderStarters === 'function') { renderStarters(); renderServices(); renderCases(); setAiMode(); }
 }
 $('lang').onchange = e => { settings.lang = e.target.value; saveSettings(); applyLang(); };
 
@@ -37,16 +38,18 @@ document.querySelectorAll('.calc-keys button').forEach(b => b.onclick = () => {
   } else expr += k;
   $('calcDisplay').textContent = expr || '0';
 });
-function openApp() { $('disguise').classList.add('hidden'); $('main').classList.remove('hidden'); }
+function openApp() { if (!$('main').classList.contains('hidden')) return; $('disguise').classList.add('hidden'); $('main').classList.remove('hidden'); }
 function showDisguise() { $('main').classList.add('hidden'); $('disguise').classList.remove('hidden'); }
 
 $('quickExit').onclick = () => { showDisguise(); location.replace('https://www.google.com'); };
 
 // ---------- tabs ----------
-document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('hidden', x.id !== 'tab-' + b.dataset.tab));
-});
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('hidden', x.id !== 'tab-' + name));
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 // ---------- contacts ----------
 function renderContacts() {
@@ -152,7 +155,7 @@ sosBtn.addEventListener('contextmenu', e => e.preventDefault());
 let countTimer = null;
 function startSos(trigger) {
   if (!$('countdown').classList.contains('hidden') || !$('sent').classList.contains('hidden')) return;
-  openApp();
+  openApp(); showTab('sos');
   let n = settings.countdown;
   if (n <= 0) return fireAlert(trigger);
   $('countNum').textContent = n; $('countdown').classList.remove('hidden'); vibrate(300);
@@ -249,10 +252,164 @@ $('riskBtn').onclick = () => {
   $('riskResult').innerHTML = `<div class="result ${level}">${t('risk' + level[0].toUpperCase() + level.slice(1))}</div>`;
 };
 
-// ---------- helplines ----------
-$('helplines').innerHTML = HELPLINES.map(h => `<li><span>${esc(h.name)}</span><a href="tel:${h.number}">${h.number}</a></li>`).join('');
+// ---------- API ----------
+// The app can be hosted by server/server.js (same origin) or elsewhere with window.BE_API set.
+const API = window.BE_API || '';
+async function api(path, opts = {}) {
+  const r = await fetch(API + path, { ...opts, headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) } });
+  const body = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(body.error || r.status); e.status = r.status; throw e; }
+  return body;
+}
+
+// ---------- services directory ----------
+let SERVICES = [], svcFilter = 'all';
+const CATS = ['all', 'health', 'legal', 'psychosocial', 'shelter', 'protection', 'police'];
+fetch('services.json').then(r => r.json()).then(d => { SERVICES = d.services; renderServices(); }).catch(() => {});
+function serviceCard(s) {
+  const phone = s.phone ? `<a href="tel:${esc(s.phone)}">📞 ${t('call')} ${esc(s.phone)}</a>` : `<a aria-disabled="true">${t('noPhone')}</a>`;
+  return `<div class="svc"><h4>${esc(s.name)} <span class="badge ${s.verified ? 'ok' : ''}">${t(s.verified ? 'verified' : 'sample')}</span></h4>
+    <div class="small muted">${esc(t('cat_' + s.category))} · ${esc(s.hours)} · ${esc(s.area)}</div>
+    <ul>${s.offers.map(o => `<li>${esc(o)}</li>`).join('')}</ul>
+    <div class="actions">${phone}<button data-ask="${esc(s.id)}">💬 ${t('askAbout')}</button></div></div>`;
+}
+function renderServices() {
+  $('serviceFilters').innerHTML = CATS.map(c => `<button class="chip ${c === svcFilter ? 'active' : ''}" data-cat="${c}">${t('cat_' + c)}</button>`).join('');
+  $('serviceFilters').querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { svcFilter = b.dataset.cat; renderServices(); });
+  const list = SERVICES.filter(s => svcFilter === 'all' || s.category === svcFilter);
+  $('serviceList').innerHTML = list.map(serviceCard).join('');
+  $('serviceList').querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
+    const s = SERVICES.find(x => x.id === b.dataset.ask);
+    showTab('ask'); sendChat(`Tell me about "${s.name}": what they can help with and how I can reach them.`);
+  });
+}
+
+// ---------- AI assistant ----------
+let chatHistory = []; // kept in memory only, never stored
+let aiAvailable = null;
+function setAiMode() { $('aiMode').textContent = aiAvailable ? t('aiOnline') : aiAvailable === false ? t('aiOffline') : ''; }
+api('/api/health').then(h => { aiAvailable = !!h.ai; setAiMode(); }).catch(() => { aiAvailable = false; setAiMode(); });
+function renderStarters() {
+  const list = STARTERS[settings.lang] || STARTERS.en;
+  $('starters').innerHTML = list.map(q => `<button class="chip">${esc(q)}</button>`).join('');
+  $('starters').querySelectorAll('.chip').forEach(b => b.onclick = () => sendChat(b.textContent));
+}
+function addBubble(role, text, extraHtml = '') {
+  const d = document.createElement('div');
+  d.className = 'bubble ' + role; d.textContent = text;
+  if (extraHtml) d.insertAdjacentHTML('beforeend', extraHtml);
+  $('chatLog').appendChild(d); d.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return d;
+}
+function offlineAnswer(q) {
+  const lower = q.toLowerCase();
+  const hit = OFFLINE_GUIDE.find(r => r.keys.some(k => /^[a-z ]+$/.test(k) ? new RegExp('\\b' + k).test(lower) : lower.includes(k)));
+  if (!hit) return { text: OFFLINE_DEFAULT, services: [] };
+  return { text: hit.answer, services: hit.services.map(id => SERVICES.find(s => s.id === id)).filter(Boolean) };
+}
+async function sendChat(text) {
+  text = text.trim(); if (!text) return;
+  addBubble('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  const pending = addBubble('assistant typing', t('thinking'));
+  let reply = null;
+  if (aiAvailable !== false && navigator.onLine) {
+    try { reply = (await api('/api/chat', { method: 'POST', body: JSON.stringify({ messages: chatHistory }) })).reply; }
+    catch { aiAvailable = false; setAiMode(); }
+  }
+  pending.remove();
+  if (reply) { addBubble('assistant', reply); chatHistory.push({ role: 'assistant', content: reply }); return; }
+  const o = offlineAnswer(text);
+  const extra = o.services.length ? `<div class="small" style="margin-top:8px"><b>${t('seeService')}</b>${o.services.map(s =>
+    `<div>• ${esc(s.name)}${s.phone ? ` — <a href="tel:${esc(s.phone)}">${esc(s.phone)}</a>` : ''}</div>`).join('')}</div>` : '';
+  addBubble('assistant', o.text, extra);
+  chatHistory.push({ role: 'assistant', content: o.text });
+}
+$('chatForm').onsubmit = e => { e.preventDefault(); const v = $('chatText').value; $('chatText').value = ''; sendChat(v); };
+
+// ---------- confidential reporting ----------
+let cases = store.get('cases', []);     // [{caseId, code, createdAt, status}]
+let outbox = store.get('outbox', []);   // reports waiting for a connection
+const f = $('reportForm');
+f.anonymous.onchange = () => $('contactFields').classList.toggle('hidden', f.anonymous.checked);
+
+f.onsubmit = async e => {
+  e.preventDefault();
+  const report = {
+    type: f.type.value, when: f.when.value, where: f.where.value, perpetrator: f.perpetrator.value,
+    description: f.description.value, ongoing: f.ongoing.checked, anonymous: f.anonymous.checked,
+    needs: [...f.querySelectorAll('[name=needs]:checked')].map(x => x.value), language: settings.lang,
+  };
+  if (!report.anonymous) Object.assign(report, { name: f.name.value, phone: f.phone.value, safeTime: f.safeTime.value, safeToCall: f.safeToCall.checked });
+  if (!report.description.trim() && !report.needs.length) return alert(t('reportEmpty'));
+  if (f.shareLoc.checked) { const c = await getLocation(); if (c) { report.lat = c.latitude; report.lng = c.longitude; } }
+  f.querySelector('button.primary').disabled = true;
+  try {
+    const r = await api('/api/reports', { method: 'POST', body: JSON.stringify(report) });
+    saveCase(r); showReceipt(r);
+  } catch (err) {
+    if (err.status === 400) alert(t('reportEmpty'));
+    else { outbox.push(report); store.set('outbox', outbox); showQueued(); }
+  } finally { f.querySelector('button.primary').disabled = false; }
+};
+function saveCase(r) {
+  cases.unshift({ caseId: r.caseId, code: r.accessCode, status: r.status, createdAt: new Date().toISOString() });
+  store.set('cases', cases); renderCases();
+}
+function showReceipt(r) {
+  f.reset(); f.anonymous.checked = true; $('contactFields').classList.add('hidden');
+  $('reportDone').innerHTML = `<div class="case-box"><p>${t('reportSent')}</p>
+    <div>${t('caseId')}: <code>${esc(r.caseId)}</code></div><div>${t('code')}: <code>${esc(r.accessCode)}</code></div></div>`;
+  $('reportDone').classList.remove('hidden'); $('reportDone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+function showQueued() {
+  f.reset(); f.anonymous.checked = true;
+  $('reportDone').innerHTML = `<div class="case-box">${t('reportQueued')}</div>`; $('reportDone').classList.remove('hidden'); renderCases();
+}
+async function flushOutbox() {
+  while (outbox.length && navigator.onLine) {
+    try { const r = await api('/api/reports', { method: 'POST', body: JSON.stringify(outbox[0]) }); saveCase(r); }
+    catch (err) { if (err.status !== 400) break; }
+    outbox.shift(); store.set('outbox', outbox);
+  }
+  renderCases();
+}
+window.addEventListener('online', flushOutbox);
+
+function renderCases() {
+  const pending = outbox.map(() => `<li><span class="muted">—</span><span class="status">${t('status_pending')}</span></li>`);
+  const rows = cases.map(c => `<li><button class="link" data-case="${esc(c.caseId)}">${esc(c.caseId)}</button><span class="status">${t('status_' + c.status)}</span></li>`);
+  $('caseList').innerHTML = pending.concat(rows).join('') || `<li class="muted small">${t('noCases')}</li>`;
+  $('caseList').querySelectorAll('[data-case]').forEach(b => b.onclick = () => { const c = cases.find(x => x.caseId === b.dataset.case); openCase(c.caseId, c.code); });
+}
+async function openCase(caseId, code) {
+  try {
+    const r = await api(`/api/reports/${encodeURIComponent(caseId)}?code=${encodeURIComponent(code)}`);
+    const known = cases.find(c => c.caseId === caseId);
+    if (known) known.status = r.status; else cases.unshift({ caseId, code, status: r.status, createdAt: r.createdAt });
+    store.set('cases', cases); renderCases();
+    const msgs = r.messages.length ? r.messages.map(m => `<div class="msg ${m.from}"><div class="small muted">${m.from === 'caseworker' ? '👩‍⚕️ Caseworker' : 'You'} · ${new Date(m.at).toLocaleString()}</div>${esc(m.text)}</div>`).join('')
+      : `<p class="small muted">${t('noMessages')}</p>`;
+    $('caseView').innerHTML = `<div class="case-box"><b>${esc(caseId)}</b> <span class="status">${t('status_' + r.status)}</span>${msgs}
+      <form id="replyForm" class="row"><input name="text" required><button>${t('reply')}</button></form></div>`;
+    $('replyForm').onsubmit = async e => {
+      e.preventDefault();
+      await api(`/api/reports/${encodeURIComponent(caseId)}/messages`, { method: 'POST', body: JSON.stringify({ code, text: e.target.text.value }) });
+      openCase(caseId, code);
+    };
+  } catch { $('caseView').innerHTML = `<p class="small">${t('caseNotFound')}</p>`; }
+}
+$('caseLookup').onsubmit = e => { e.preventDefault(); openCase(e.target.caseId.value.trim().toUpperCase(), e.target.code.value.trim().toUpperCase()); };
+
+// ---------- wipe ----------
+$('wipeBtn').onclick = () => {
+  if (!confirm(t('wipeConfirm'))) return;
+  try { Object.keys(localStorage).filter(k => k.startsWith('be_')).forEach(k => localStorage.removeItem(k)); } catch {}
+  location.reload();
+};
 
 // ---------- boot ----------
 if (!settings.disguise) openApp();
 applyLang();
+flushOutbox();
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

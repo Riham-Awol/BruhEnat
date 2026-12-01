@@ -11,7 +11,7 @@
 </head>
 <body>
 
-<!-- 1. DISGUISE MODE: looks like a calculator. Type your PIN then "=" to open the app. -->
+<!-- DISGUISE MODE: looks like a calculator. Type your PIN then "=" to open the app. -->
 <section id="disguise" class="view">
   <div class="calc">
     <div id="calcDisplay" class="calc-display">0</div>
@@ -24,7 +24,6 @@
   </div>
 </section>
 
-<!-- 2. MAIN APP -->
 <section id="main" class="view hidden">
   <header class="top">
     <strong>Bruh Enat</strong>
@@ -38,37 +37,110 @@
     </div>
   </header>
 
-  <!-- SOS tab -->
-  <div class="tab" id="tab-sos">
-    <button id="sosBtn" class="sos" data-i18n="sos">SOS</button>
-    <p class="hint" data-i18n="sosHint">Press and hold, or shake your phone hard 4 times</p>
+  <!-- ASK: AI assistant -->
+  <div class="tab" id="tab-ask">
+    <div class="card intro">
+      <h3 data-i18n="askTitle">Where can I get help?</h3>
+      <p class="small muted" data-i18n="askHint">Ask anything. This chat is private: no name needed, and nothing is saved after you leave.</p>
+      <div class="chips" id="starters"></div>
+    </div>
+    <div id="chatLog" class="chat-log" aria-live="polite"></div>
+    <form id="chatForm" class="chat-input">
+      <input id="chatText" autocomplete="off" data-i18n-ph="askPlaceholder" placeholder="Type your question…">
+      <button data-i18n="send">Send</button>
+    </form>
+    <p id="aiMode" class="small muted center"></p>
+  </div>
 
+  <!-- REPORT -->
+  <div class="tab hidden" id="tab-report">
     <div class="card">
-      <label class="switch-row">
-        <span data-i18n="shakeToggle">Shake to alert</span>
-        <input type="checkbox" id="shakeToggle">
-      </label>
-      <p id="shakeStatus" class="small muted" data-i18n="shakeOff">Off</p>
-      <div class="meter"><div id="shakeMeter"></div></div>
-      <label class="switch-row">
-        <span data-i18n="recordToggle">Record audio as evidence</span>
-        <input type="checkbox" id="recordToggle" checked>
-      </label>
+      <h3 data-i18n="reportTitle">Report confidentially</h3>
+      <p class="small muted" data-i18n="reportHint">You can stay anonymous. Your report is encrypted, and only trained caseworkers can read it. You will get a case ID and code so you can follow up safely.</p>
+      <form id="reportForm">
+        <label class="col"><span data-i18n="rType">What happened?</span>
+          <select name="type" required>
+            <option value="physical" data-i18n="typePhysical">Physical violence</option>
+            <option value="sexual" data-i18n="typeSexual">Sexual violence</option>
+            <option value="emotional" data-i18n="typeEmotional">Threats / emotional abuse</option>
+            <option value="economic" data-i18n="typeEconomic">Economic abuse</option>
+            <option value="harmful_practice" data-i18n="typeHarmful">Child marriage / FGM / abduction</option>
+            <option value="online" data-i18n="typeOnline">Online abuse</option>
+            <option value="other" data-i18n="typeOther">Other</option>
+          </select></label>
+        <label class="col"><span data-i18n="rWhen">When? (approximate is fine)</span><input name="when" type="date"></label>
+        <label class="col"><span data-i18n="rWhere">Where? (town, woreda, kebele)</span><input name="where"></label>
+        <label class="switch-row small"><span data-i18n="rShareLoc">Attach my current location</span><input type="checkbox" name="shareLoc"></label>
+        <label class="col"><span data-i18n="rPerp">Who did it? (optional)</span>
+          <select name="perpetrator">
+            <option value="" data-i18n="preferNot">Prefer not to say</option>
+            <option value="partner" data-i18n="pPartner">Husband / partner</option>
+            <option value="family" data-i18n="pFamily">Family member</option>
+            <option value="known" data-i18n="pKnown">Someone I know</option>
+            <option value="stranger" data-i18n="pStranger">Stranger</option>
+            <option value="authority" data-i18n="pAuthority">Teacher / employer / official</option>
+          </select></label>
+        <label class="col"><span data-i18n="rDesc">Tell us what happened (as much or as little as you want)</span><textarea name="description" rows="4"></textarea></label>
+        <label class="switch-row"><span data-i18n="rOngoing">It is still happening / I am at risk now</span><input type="checkbox" name="ongoing"></label>
+        <fieldset class="col"><legend data-i18n="rNeeds">What help do you want?</legend>
+          <label class="check"><input type="checkbox" name="needs" value="health"><span data-i18n="nHealth">Medical care</span></label>
+          <label class="check"><input type="checkbox" name="needs" value="legal"><span data-i18n="nLegal">Legal help</span></label>
+          <label class="check"><input type="checkbox" name="needs" value="psychosocial"><span data-i18n="nPsy">Someone to talk to / counselling</span></label>
+          <label class="check"><input type="checkbox" name="needs" value="shelter"><span data-i18n="nShelter">Safe place to stay</span></label>
+          <label class="check"><input type="checkbox" name="needs" value="police"><span data-i18n="nPolice">Report to police</span></label>
+        </fieldset>
+        <label class="switch-row"><span data-i18n="rAnon">Stay anonymous</span><input type="checkbox" name="anonymous" checked></label>
+        <div id="contactFields" class="hidden">
+          <label class="col"><span data-i18n="rName">Name or nickname</span><input name="name"></label>
+          <label class="col"><span data-i18n="rPhone">Safe phone number</span><input name="phone" type="tel"></label>
+          <label class="col"><span data-i18n="rSafeTime">When is it safe to contact you?</span><input name="safeTime"></label>
+          <label class="switch-row"><span data-i18n="rSafeCall">OK to call (not only SMS)</span><input type="checkbox" name="safeToCall"></label>
+        </div>
+        <button class="primary" data-i18n="submit">Send report</button>
+      </form>
+      <div id="reportDone" class="hidden"></div>
     </div>
 
-    <div class="grid2">
-      <button id="fakeCallBtn" class="tile" data-i18n="fakeCall">📞 Fake call</button>
-      <a class="tile" href="tel:991" data-i18n="callPolice">🚓 Call police 991</a>
-    </div>
-
     <div class="card">
-      <h3 data-i18n="history">Alert history</h3>
-      <ul id="history" class="list small"></ul>
+      <h3 data-i18n="myCases">My cases</h3>
+      <ul id="caseList" class="list"></ul>
+      <details class="flat"><summary class="small" data-i18n="addCase">Follow up on a case from another device</summary>
+        <form id="caseLookup" class="row">
+          <input name="caseId" placeholder="BE-XXXX-XXXX" required>
+          <input name="code" data-i18n-ph="code" placeholder="Code" required>
+          <button data-i18n="open">Open</button>
+        </form>
+      </details>
+      <div id="caseView"></div>
     </div>
   </div>
 
-  <!-- Contacts tab -->
-  <div class="tab hidden" id="tab-contacts">
+  <!-- SERVICES -->
+  <div class="tab hidden" id="tab-services">
+    <div class="chips" id="serviceFilters"></div>
+    <div id="serviceList"></div>
+    <p class="small muted" data-i18n="servicesNote">Entries marked "sample" are placeholders. Confirm them with partner organisations before launch.</p>
+  </div>
+
+  <!-- SOS -->
+  <div class="tab hidden" id="tab-sos">
+    <button id="sosBtn" class="sos" data-i18n="sos">SOS</button>
+    <p class="hint" data-i18n="sosHint">Press and hold, or shake your phone hard 4 times</p>
+    <div class="card">
+      <label class="switch-row"><span data-i18n="shakeToggle">Shake to alert</span><input type="checkbox" id="shakeToggle"></label>
+      <p id="shakeStatus" class="small muted"></p>
+      <div class="meter"><div id="shakeMeter"></div></div>
+      <label class="switch-row"><span data-i18n="recordToggle">Record audio as evidence</span><input type="checkbox" id="recordToggle"></label>
+    </div>
+    <div class="grid2">
+      <button id="fakeCallBtn" class="tile" data-i18n="fakeCall">📞 Fake call</button>
+      <a class="tile" href="tel:991" data-i18n="callPolice">📞 Call police 991</a>
+    </div>
+    <div class="card"><h3 data-i18n="history">Alert history</h3><ul id="history" class="list small"></ul></div>
+  </div>
+
+  <!-- MORE -->
+  <div class="tab hidden" id="tab-more">
     <div class="card">
       <h3 data-i18n="trusted">Trusted contacts</h3>
       <p class="small muted" data-i18n="trustedHint">They get an SMS with your live location when you trigger SOS.</p>
@@ -79,74 +151,49 @@
         <button data-i18n="add">Add</button>
       </form>
     </div>
-    <div class="card">
-      <h3 data-i18n="settings">Settings</h3>
-      <label class="col"><span data-i18n="pinLabel">Disguise PIN (type it on the calculator, then =)</span>
-        <input id="pinInput" inputmode="numeric" maxlength="8"></label>
-      <label class="col"><span data-i18n="countdownLabel">Seconds before alert is sent (time to cancel)</span>
-        <input id="countdownInput" type="number" min="0" max="30"></label>
-      <label class="switch-row"><span data-i18n="disguiseToggle">Start in calculator disguise</span>
-        <input type="checkbox" id="disguiseToggle"></label>
-    </div>
-  </div>
-
-  <!-- Learn tab -->
-  <div class="tab hidden" id="tab-learn">
-    <div id="learnCards"></div>
-    <div class="card">
-      <h3 data-i18n="quiz">Quick quiz</h3>
-      <div id="quiz"></div>
-    </div>
-  </div>
-
-  <!-- Risk check tab -->
-  <div class="tab hidden" id="tab-risk">
-    <div class="card">
-      <h3 data-i18n="riskTitle">Am I safe? — private risk check</h3>
+    <details><summary data-i18n="riskTitle">Am I safe? (private risk check)</summary>
       <p class="small muted" data-i18n="riskHint">Answers stay on this phone. Nothing is sent anywhere.</p>
       <form id="riskForm"></form>
       <button id="riskBtn" class="primary" data-i18n="riskBtn">See my result</button>
       <div id="riskResult"></div>
-    </div>
-  </div>
-
-  <!-- Help tab -->
-  <div class="tab hidden" id="tab-help">
+    </details>
+    <h3 class="section" data-i18n="learn">Learn</h3>
+    <div id="learnCards"></div>
+    <details><summary data-i18n="quiz">Quick quiz</summary><div id="quiz"></div></details>
     <div class="card">
-      <h3 data-i18n="helpTitle">Get help now</h3>
-      <ul class="list" id="helplines"></ul>
-      <p class="small muted" data-i18n="helpNote">Numbers work offline. Ask your local organisers to verify GBV hotlines for your region.</p>
+      <h3 data-i18n="settings">Settings</h3>
+      <label class="col"><span data-i18n="pinLabel">Disguise PIN (type it on the calculator, then =)</span><input id="pinInput" inputmode="numeric" maxlength="8"></label>
+      <label class="col"><span data-i18n="countdownLabel">Seconds before alert is sent (time to cancel)</span><input id="countdownInput" type="number" min="0" max="30"></label>
+      <label class="switch-row"><span data-i18n="disguiseToggle">Start in calculator disguise</span><input type="checkbox" id="disguiseToggle"></label>
+      <button id="wipeBtn" class="ghost danger" data-i18n="wipe">Erase all data from this phone</button>
     </div>
   </div>
 
   <nav class="tabs">
-    <button data-tab="sos" class="active" data-i18n="tSos">SOS</button>
-    <button data-tab="contacts" data-i18n="tContacts">Contacts</button>
-    <button data-tab="learn" data-i18n="tLearn">Learn</button>
-    <button data-tab="risk" data-i18n="tRisk">Risk check</button>
-    <button data-tab="help" data-i18n="tHelp">Help</button>
+    <button data-tab="ask" class="active"><span>💬</span><span data-i18n="tAsk">Ask</span></button>
+    <button data-tab="report"><span>📝</span><span data-i18n="tReport">Report</span></button>
+    <button data-tab="services"><span>🏥</span><span data-i18n="tServices">Services</span></button>
+    <button data-tab="sos" class="sos-tab"><span>🆘</span><span data-i18n="tSos">SOS</span></button>
+    <button data-tab="more"><span>☰</span><span data-i18n="tMore">More</span></button>
   </nav>
 </section>
 
-<!-- Countdown overlay -->
 <div id="countdown" class="overlay hidden">
   <p data-i18n="sending">Sending alert in</p>
   <div id="countNum" class="big">5</div>
   <button id="cancelSos" class="cancel" data-i18n="cancel">I'm safe — cancel</button>
 </div>
 
-<!-- Alert-sent overlay -->
 <div id="sent" class="overlay hidden">
   <h2 data-i18n="sentTitle">Alert ready</h2>
   <p id="sentInfo" class="small"></p>
   <a id="smsLink" class="tile" data-i18n="sendSms">📩 Send SMS to contacts</a>
-  <a class="tile" href="tel:991" data-i18n="callPolice">🚓 Call police 991</a>
+  <a class="tile" href="tel:991" data-i18n="callPolice">📞 Call police 991</a>
   <button id="stopRec" class="tile hidden" data-i18n="stopRec">⏹ Stop recording</button>
   <a id="recLink" class="small hidden" data-i18n="downloadRec">Download recording</a>
   <button id="closeSent" class="ghost" data-i18n="close">Close</button>
 </div>
 
-<!-- Fake call overlay -->
 <div id="fakeCall" class="overlay call hidden">
   <p class="small">Incoming call</p>
   <h2>Mom</h2>
